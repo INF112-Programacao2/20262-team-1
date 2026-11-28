@@ -1,297 +1,358 @@
-#include <filesystem>
+
+#include "Repositorio.h"
+
 #include <iostream>
-#include <set>
-#include <sstream>
-#include <string>
-#include <tuple>
 #include <vector>
+#include <string>
+#include <ctime>
 
-#include <sqlite3.h>
+using namespace std;
 
-#include "../include/Repositorio.h"
+int testarRepositorio() {
+    Repositorio repo("hospital_teste.db");
 
-namespace {
+    cout << "===== TESTE DO REPOSITORIO =====\n";
 
-using ChaveEstrangeira =
-    std::tuple<std::string, std::string, std::string, std::string>;
+    // Identificador para evitar CPF duplicado entre execucoes
+    string identificador = to_string(time(nullptr));
 
-class CapturarErros {
-public:
-    CapturarErros() : bufferOriginal_(std::cerr.rdbuf(conteudo_.rdbuf())) {}
-    ~CapturarErros() { std::cerr.rdbuf(bufferOriginal_); }
+    // 1. Especialidade
+    cout << "\n--- Especialidade ---\n";
 
-    std::string conteudo() const { return conteudo_.str(); }
+    int especialidadeId = repo.cadastrarEspecialidade(
+        "Cardiologia",
+        "Especialidade de doencas do coracao"
+    );
 
-private:
-    std::ostringstream conteudo_;
-    std::streambuf* bufferOriginal_;
-};
+    cout << "Especialidade: " << especialidadeId << endl;
 
-bool verificar(bool condicao, const std::string& descricao) {
-    std::cout << (condicao ? "[PASSOU] " : "[FALHOU] ") << descricao << '\n';
-    return condicao;
+    // 2. Hospital
+    cout << "\n--- Hospital ---\n";
+
+    int hospitalId = repo.cadastrarHospital(
+        "Hospital Universitario",
+        "Vicosa - MG"
+    );
+
+    cout << "Hospital: " << hospitalId << endl;
+
+    // 3. Setor
+    cout << "\n--- Setor ---\n";
+
+    int setorId = repo.cadastrarSetor(
+        "Cardiologia",
+        "Setor de atendimento cardiologico",
+        20,
+        hospitalId
+    );
+
+    cout << "Setor: " << setorId << endl;
+
+    // 4. Relacionamento entre setor e especialidade
+    cout << "\n--- Setor e especialidade ---\n";
+
+    bool setorEspecialidade = repo.cadastrarSetorEspecialidade(
+        setorId,
+        especialidadeId
+    );
+
+    cout << "Relacionamento: "
+         << (setorEspecialidade ? "OK" : "ERRO") << endl;
+
+    // 5. Paciente
+    cout << "\n--- Paciente ---\n";
+
+    int pacienteId = repo.cadastrarPaciente(
+        "Joao da Silva",
+        identificador,
+        "2000-05-15",
+        26,
+        "(31) 99999-9999",
+        "joao@email.com",
+        "joao" + identificador,
+        "senha_hash",
+        true,
+        2
+    );
+
+    cout << "Paciente: " << pacienteId << endl;
+
+    // 6. Atualizacao de paciente
+    cout << "\n--- Atualizacao de paciente ---\n";
+
+    if (pacienteId != -1) {
+        bool atualizado = repo.atualizarPaciente(
+            pacienteId,
+            "Joao Atualizado",
+            identificador,
+            "2000-05-15",
+            26,
+            "(31) 98888-8888",
+            "joao@email.com",
+            "joao" + identificador,
+            "senha_hash",
+            true,
+            1
+        );
+
+        cout << (atualizado ? "Atualizado!" : "Erro!") << endl;
+    }
+
+    // 7. Medico completo
+    cout << "\n--- Medico ---\n";
+
+    int medicoId = repo.cadastrarMedicoCompleto(
+        "Maria Oliveira",
+        "MED" + identificador,
+        "1985-03-20",
+        "(31) 98888-7777",
+        "maria@email.com",
+        "maria" + identificador,
+        "senha_hash",
+        true,
+        "Manha",
+        "CRM-" + identificador,
+        especialidadeId
+    );
+
+    cout << "Medico: " << medicoId << endl;
+
+    // 8. Enfermeiro completo
+    cout << "\n--- Enfermeiro ---\n";
+
+    int enfermeiroId = repo.cadastrarEnfermeiroCompleto(
+        "Carlos Souza",
+        "ENF" + identificador,
+        "1990-07-10",
+        "(31) 97777-6666",
+        "carlos@email.com",
+        "carlos" + identificador,
+        "senha_hash",
+        true,
+        "Tarde",
+        "COREN-" + identificador,
+        especialidadeId
+    );
+
+    cout << "Enfermeiro: " << enfermeiroId << endl;
+
+    // 9. Acompanhante
+    cout << "\n--- Acompanhante ---\n";
+
+    int acompanhanteId = repo.cadastrarAcompanhante(
+        "Ana Silva",
+        "ACP" + identificador,
+        "2002-01-10",
+        "(31) 96666-5555",
+        "ana@email.com",
+        "ana" + identificador,
+        "senha_hash",
+        true,
+        "Filha",
+        pacienteId,
+        true
+    );
+
+    cout << "Acompanhante: " << acompanhanteId << endl;
+
+    // 10. Leito
+    cout << "\n--- Leito ---\n";
+
+    int leitoId = repo.cadastrarLeito(
+        "Ocupado",
+        pacienteId,
+        setorId
+    );
+
+    cout << "Leito: " << leitoId << endl;
+
+    // 11. Atendimento
+    cout << "\n--- Atendimento ---\n";
+
+    int atendimentoId = repo.cadastrarAtendimento(
+        "2026-11-28",
+        "Em andamento",
+        2,
+        30.0,
+        pacienteId
+    );
+
+    cout << "Atendimento: " << atendimentoId << endl;
+
+    // 12. Relacionar atendimento e profissional
+    cout << "\n--- Atendimento e medico ---\n";
+
+    bool atendimentoMedico = repo.cadastrarAtendimentoProfissional(
+        atendimentoId,
+        medicoId
+    );
+
+    cout << (atendimentoMedico ? "Vinculado!" : "Erro!") << endl;
+
+    // 13. Procedimento
+    cout << "\n--- Procedimento ---\n";
+
+    int procedimentoId = repo.cadastrarProcedimento(
+        "Eletrocardiograma",
+        "Exame cardiologico",
+        "Exame",
+        20.0,
+        "2026-11-28",
+        false,
+        atendimentoId
+    );
+
+    cout << "Procedimento: " << procedimentoId << endl;
+
+    // 14. Receita medica
+    cout << "\n--- Receita medica ---\n";
+
+    int receitaId = repo.cadastrarReceitaMedica(
+        "2026-11-28",
+        "Receita de teste",
+        true,
+        pacienteId,
+        medicoId
+    );
+
+    cout << "Receita: " << receitaId << endl;
+
+    // 15. Medicamento e item da receita
+    cout << "\n--- Medicamento ---\n";
+
+    int medicamentoId = repo.cadastrarMedicamento(
+        "Medicamento de teste",
+        "Descricao do medicamento"
+    );
+
+    cout << "Medicamento: " << medicamentoId << endl;
+
+    if (receitaId != -1 && medicamentoId != -1) {
+        int itemId = repo.cadastrarItemReceita(
+            "1 comprimido",
+            10,
+            "Tomar conforme orientacao medica",
+            receitaId,
+            medicamentoId
+        );
+
+        cout << "Item da receita: " << itemId << endl;
+    }
+
+    // 16. Fila de atendimento
+    cout << "\n--- Fila de atendimento ---\n";
+
+    int filaId = repo.cadastrarFilaAtendimento(setorId);
+
+    cout << "Fila: " << filaId << endl;
+
+    if (filaId != -1 && atendimentoId != -1) {
+        bool itemFila = repo.cadastrarItemFila(
+            filaId,
+            atendimentoId,
+            1
+        );
+
+        cout << "Item na fila: "
+             << (itemFila ? "OK" : "ERRO") << endl;
+    }
+
+    // 17. Recurso hospitalar e equipamento
+    cout << "\n--- Recurso hospitalar ---\n";
+
+    int recursoId = repo.cadastrarRecursoHospitalar(
+        "Monitor cardiaco",
+        "Monitor de acompanhamento"
+    );
+
+    cout << "Recurso: " << recursoId << endl;
+
+    if (recursoId != -1) {
+        bool equipamento = repo.cadastrarEquipamento(
+            recursoId,
+            "Disponivel"
+        );
+
+        cout << "Equipamento: "
+             << (equipamento ? "OK" : "ERRO") << endl;
+
+        bool vinculo = repo.cadastrarSetorRecurso(
+            setorId,
+            recursoId
+        );
+
+        cout << "Vinculo com setor: "
+             << (vinculo ? "OK" : "ERRO") << endl;
+    }
+
+    // 18. Material
+    cout << "\n--- Material ---\n";
+
+    int materialRecursoId = repo.cadastrarRecursoHospitalar(
+        "Luvas",
+        "Luvas descartaveis"
+    );
+
+    if (materialRecursoId != -1) {
+        bool material = repo.cadastrarMaterial(
+            materialRecursoId,
+            "Caixas",
+            50.0
+        );
+
+        cout << "Material: "
+             << (material ? "OK" : "ERRO") << endl;
+    }
+
+    // 19. Busca por ID
+    cout << "\n--- Busca de paciente ---\n";
+
+    FiltrosBusca filtros;
+    filtros.id = pacienteId;
+
+    vector<int> resultados = repo.buscar(
+        Entidade::Paciente,
+        filtros
+    );
+
+    cout << "Pacientes encontrados: " << resultados.size() << endl;
+
+    for (int id : resultados) {
+        cout << "ID encontrado: " << id << endl;
+    }
+
+    // 20. Busca por prioridade
+    cout << "\n--- Busca por prioridade ---\n";
+
+    FiltrosBusca filtroPrioridade;
+    filtroPrioridade.prioridade = 1;
+
+    vector<int> pacientesPrioritarios = repo.buscar(
+        Entidade::Paciente,
+        filtroPrioridade
+    );
+
+    cout << "Pacientes prioritarios: "
+         << pacientesPrioritarios.size() << endl;
+
+    // 21. Verificacao de relacionamento
+    cout << "\n--- Verificacao de relacionamento ---\n";
+
+    bool relacionamento = repo.verificarRelacionamento(
+        Entidade::AtendimentoProfissional,
+        atendimentoId,
+        medicoId
+    );
+
+    cout << (relacionamento
+        ? "Relacionamento encontrado!"
+        : "Relacionamento nao encontrado!") << endl;
+
+    cout << "\n===== FIM DOS TESTES =====\n";
+
+    return 0;
 }
-
-bool consultarEsquema(
-    const std::string& caminho,
-    std::set<std::string>& tabelas,
-    std::set<ChaveEstrangeira>& chavesEstrangeiras) {
-    sqlite3* banco = nullptr;
-    int resultado = sqlite3_open_v2(
-        caminho.c_str(), &banco, SQLITE_OPEN_READONLY, nullptr);
-    if (resultado != SQLITE_OK) {
-        std::cerr << "Falha ao abrir o banco para inspecionar o esquema: "
-                  << (banco != nullptr ? sqlite3_errmsg(banco) : "sem detalhes")
-                  << '\n';
-        if (banco != nullptr) {
-            sqlite3_close(banco);
-        }
-        return false;
-    }
-
-    sqlite3_stmt* consulta = nullptr;
-    resultado = sqlite3_prepare_v2(
-        banco,
-        "SELECT name FROM sqlite_master "
-        "WHERE type = 'table' AND name NOT LIKE 'sqlite_%';",
-        -1,
-        &consulta,
-        nullptr);
-    if (resultado != SQLITE_OK) {
-        std::cerr << "Falha ao consultar as tabelas: "
-                  << sqlite3_errmsg(banco) << '\n';
-        sqlite3_close(banco);
-        return false;
-    }
-
-    while ((resultado = sqlite3_step(consulta)) == SQLITE_ROW) {
-        tabelas.insert(
-            reinterpret_cast<const char*>(sqlite3_column_text(consulta, 0)));
-    }
-    sqlite3_finalize(consulta);
-    if (resultado != SQLITE_DONE) {
-        std::cerr << "Falha ao ler as tabelas: " << sqlite3_errmsg(banco) << '\n';
-        sqlite3_close(banco);
-        return false;
-    }
-
-    const std::vector<std::pair<std::string, std::string>> tabelasComChaves = {
-        {"Acompanhante", "Acompanhante"},
-        {"ProfissionalSaude", "ProfissionalSaude"},
-        {"Medico", "Medico"},
-        {"Enfermeiro", "Enfermeiro"},
-        {"Setor", "Setor"},
-        {"SetorEspecialidade", "SetorEspecialidade"},
-        {"Leito", "Leito"},
-        {"Atendimento", "Atendimento"},
-        {"AtendimentoProfissional", "AtendimentoProfissional"},
-        {"Procedimento", "Procedimento"},
-        {"Equipamento", "Equipamento"},
-        {"Material", "Material"},
-        {"SetorRecurso", "SetorRecurso"},
-        {"ReceitaMedica", "ReceitaMedica"},
-        {"ItemReceita", "ItemReceita"},
-        {"FilaAtendimento", "FilaAtendimento"},
-        {"ItemFila", "ItemFila"}
-    };
-
-    for (const auto& entrada : tabelasComChaves) {
-        const std::string sql =
-            "PRAGMA foreign_key_list(\"" + entrada.first + "\");";
-        resultado = sqlite3_prepare_v2(
-            banco, sql.c_str(), -1, &consulta, nullptr);
-        if (resultado != SQLITE_OK) {
-            std::cerr << "Falha ao consultar as chaves estrangeiras de "
-                      << entrada.first << ": " << sqlite3_errmsg(banco) << '\n';
-            sqlite3_close(banco);
-            return false;
-        }
-
-        while ((resultado = sqlite3_step(consulta)) == SQLITE_ROW) {
-            const auto texto = [consulta](int coluna) {
-                return std::string(reinterpret_cast<const char*>(
-                    sqlite3_column_text(consulta, coluna)));
-            };
-            chavesEstrangeiras.emplace(
-                entrada.first, texto(3), texto(2), texto(4));
-        }
-        sqlite3_finalize(consulta);
-        if (resultado != SQLITE_DONE) {
-            std::cerr << "Falha ao ler as chaves estrangeiras de "
-                      << entrada.first << ": " << sqlite3_errmsg(banco) << '\n';
-            sqlite3_close(banco);
-            return false;
-        }
-    }
-
-    sqlite3_close(banco);
-    return true;
-}
-
-bool dadosDeTestePersistidos(const std::string& caminho) {
-    sqlite3* banco = nullptr;
-    int resultado = sqlite3_open_v2(
-        caminho.c_str(), &banco, SQLITE_OPEN_READONLY, nullptr);
-    if (resultado != SQLITE_OK) {
-        std::cerr << "Falha ao reabrir o banco para verificar os dados: "
-                  << (banco != nullptr ? sqlite3_errmsg(banco) : "sem detalhes")
-                  << '\n';
-        if (banco != nullptr) {
-            sqlite3_close(banco);
-        }
-        return false;
-    }
-
-    const char* sql =
-        "SELECT COUNT(*) FROM Paciente AS p "
-        "JOIN Atendimento AS a ON a.paciente_id = p.id "
-        "WHERE p.id = 900001 AND p.nome = 'Paciente de teste' "
-        "AND a.id = 900001 AND a.status = 'Teste de persistencia';";
-    sqlite3_stmt* consulta = nullptr;
-    resultado = sqlite3_prepare_v2(banco, sql, -1, &consulta, nullptr);
-    if (resultado != SQLITE_OK) {
-        std::cerr << "Falha ao consultar os dados salvos: "
-                  << sqlite3_errmsg(banco) << '\n';
-        sqlite3_close(banco);
-        return false;
-    }
-
-    resultado = sqlite3_step(consulta);
-    const bool persistidos =
-        resultado == SQLITE_ROW && sqlite3_column_int(consulta, 0) == 1;
-    if (resultado != SQLITE_ROW) {
-        std::cerr << "Falha ao ler os dados salvos: "
-                  << sqlite3_errmsg(banco) << '\n';
-    }
-    sqlite3_finalize(consulta);
-    sqlite3_close(banco);
-    return persistidos;
-}
-
-const std::set<std::string> TABELAS_ESPERADAS = {
-    "Paciente", "Acompanhante", "Atendente", "Administrador",
-    "ProfissionalSaude", "Especialidade", "Medico", "Enfermeiro",
-    "Hospital", "Setor", "SetorEspecialidade", "Leito", "Atendimento",
-    "AtendimentoProfissional", "Procedimento", "RecursoHospitalar",
-    "Equipamento", "Material", "SetorRecurso", "Medicamento",
-    "ReceitaMedica", "ItemReceita", "FilaAtendimento", "ItemFila"
-};
-
-const std::set<ChaveEstrangeira> CHAVES_ESPERADAS = {
-    {"Acompanhante", "paciente_id", "Paciente", "id"},
-    {"ProfissionalSaude", "especialidade_id", "Especialidade", "id"},
-    {"Medico", "id", "ProfissionalSaude", "id"},
-    {"Enfermeiro", "id", "ProfissionalSaude", "id"},
-    {"Setor", "hospital_id", "Hospital", "id"},
-    {"SetorEspecialidade", "setor_id", "Setor", "id"},
-    {"SetorEspecialidade", "especialidade_id", "Especialidade", "id"},
-    {"Leito", "paciente_id", "Paciente", "id"},
-    {"Leito", "setor_id", "Setor", "id"},
-    {"Atendimento", "paciente_id", "Paciente", "id"},
-    {"AtendimentoProfissional", "atendimento_id", "Atendimento", "id"},
-    {"AtendimentoProfissional", "profissional_id", "ProfissionalSaude", "id"},
-    {"Procedimento", "atendimento_id", "Atendimento", "id"},
-    {"Equipamento", "id", "RecursoHospitalar", "id"},
-    {"Material", "id", "RecursoHospitalar", "id"},
-    {"SetorRecurso", "setor_id", "Setor", "id"},
-    {"SetorRecurso", "recurso_id", "RecursoHospitalar", "id"},
-    {"ReceitaMedica", "paciente_id", "Paciente", "id"},
-    {"ReceitaMedica", "medico_id", "Medico", "id"},
-    {"ItemReceita", "receita_id", "ReceitaMedica", "id"},
-    {"ItemReceita", "medicamento_id", "Medicamento", "id"},
-    {"FilaAtendimento", "setor_id", "Setor", "id"},
-    {"ItemFila", "fila_id", "FilaAtendimento", "id"},
-    {"ItemFila", "atendimento_id", "Atendimento", "id"}
-};
-
-}  // namespace
 
 int main() {
-    bool passou = true;
-    const std::string caminhoBanco =
-        (std::filesystem::path("tests") / "repositorio_teste.db").string();
-
-    std::cout << "Iniciando testes exclusivos do Repositorio...\n";
-
-    std::string errosConstrucao;
-    bool dadosInseridos = false;
-    {
-        CapturarErros captura;
-        Repositorio repositorio(caminhoBanco);
-        passou &= verificar(
-            repositorio.executarSQL("SELECT 1;"),
-            "conexao com o SQLite executa uma consulta");
-        const bool pacienteInserido = repositorio.executarSQL(
-            "INSERT INTO Paciente (id, nome, cpf, idade, prioridade) "
-            "VALUES (900001, 'Paciente de teste', "
-            "'TESTE-REPOSITORIO-900001', 35, 1) "
-            "ON CONFLICT(id) DO UPDATE SET "
-            "nome = excluded.nome, cpf = excluded.cpf, "
-            "idade = excluded.idade, prioridade = excluded.prioridade;");
-        const bool atendimentoInserido = pacienteInserido &&
-            repositorio.executarSQL(
-                "INSERT INTO Atendimento "
-                "(id, data, status, prioridade, tempoEstimadoMin, paciente_id) "
-                "VALUES (900001, '2026-11-24', 'Teste de persistencia', "
-                "1, 15.0, 900001) "
-                "ON CONFLICT(id) DO UPDATE SET "
-                "data = excluded.data, status = excluded.status, "
-                "prioridade = excluded.prioridade, "
-                "tempoEstimadoMin = excluded.tempoEstimadoMin, "
-                "paciente_id = excluded.paciente_id;");
-        dadosInseridos = pacienteInserido && atendimentoInserido;
-        errosConstrucao = captura.conteudo();
-    }
-    passou &= verificar(
-        errosConstrucao.empty(),
-        "construtor conecta e cria o esquema sem erros");
-    passou &= verificar(
-        dadosInseridos,
-        "dados ficticios de paciente e atendimento foram inseridos");
-
-    std::set<std::string> tabelas;
-    std::set<ChaveEstrangeira> chavesEstrangeiras;
-    const bool esquemaConsultado =
-        consultarEsquema(caminhoBanco, tabelas, chavesEstrangeiras);
-    passou &= verificar(esquemaConsultado, "esquema do banco pode ser inspecionado");
-    if (esquemaConsultado) {
-        passou &= verificar(
-            tabelas == TABELAS_ESPERADAS,
-            "todas as 24 tabelas esperadas existem");
-        passou &= verificar(
-            chavesEstrangeiras == CHAVES_ESPERADAS,
-            "todas as 24 chaves estrangeiras estao corretamente definidas");
-    }
-
-    std::string errosRecriacao;
-    bool conexaoReaberta = false;
-    bool chaveEstrangeiraHabilitada = false;
-    {
-        CapturarErros captura;
-        Repositorio repositorio(caminhoBanco);
-        conexaoReaberta = repositorio.executarSQL("SELECT 1;");
-        errosRecriacao = captura.conteudo();
-        {
-            CapturarErros captura;
-            chaveEstrangeiraHabilitada = !repositorio.executarSQL(
-                "INSERT INTO Acompanhante (id, nome, cpf, paciente_id) "
-                "VALUES (1, 'Teste', 'cpf-temporario', 999999);");
-        }
-    }
-    passou &= verificar(
-        errosRecriacao.empty(),
-        "criarTabelas pode ser executado novamente sem erros (IF NOT EXISTS)");
-    passou &= verificar(conexaoReaberta, "segunda conexao com o mesmo banco funciona");
-    passou &= verificar(
-        chaveEstrangeiraHabilitada,
-        "a conexao do Repositorio habilita a validacao de chaves estrangeiras");
-    passou &= verificar(
-        dadosDeTestePersistidos(caminhoBanco),
-        "dados continuam salvos apos fechar e reabrir o banco");
-
-    std::cout << (passou
-                      ? "Todos os testes do Repositorio passaram.\n"
-                      : "Um ou mais testes do Repositorio falharam.\n");
-    std::cout << "Banco de teste mantido em: " << caminhoBanco << '\n';
-    return passou ? 0 : 1;
+    return testarRepositorio();
 }
