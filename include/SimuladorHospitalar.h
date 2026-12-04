@@ -46,14 +46,9 @@ private:
     void imprimirConsole(const std::string& mensagem) const;
 
 public:
-    SimuladorHospitalar(FilaAtendimento* fila,
-                        GerenciadorFluxo* gerenciador,
-                        ServicoNotificacao* notificador = nullptr,
-                        RegistroAuditoria* auditoria = nullptr,
-                        bool modoHeadless = true);
+    SimuladorHospitalar(FilaAtendimento* fila,GerenciadorFluxo* gerenciador,ServicoNotificacao* notificador = nullptr,RegistroAuditoria* auditoria = nullptr, bool modoHeadless = true);
     ~SimuladorHospitalar();
 
-    // Metodos principais do diagrama de classes
     void simularDisponibilidade(Setor* s, bool disponivel);
     void simularSobrecarga(Setor* s, int qtd);
     bool carregarCenarioEmLote(const std::string& caminho);
@@ -70,4 +65,4 @@ public:
     bool isModoHeadless() const;
 };
 
-#endif // SIMULADOR_HOSPITALAR_H
+#endif 

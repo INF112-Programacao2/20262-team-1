@@ -13,8 +13,7 @@ bool ServicoNotificacao::enviarNotificacao(Usuario* u, const std::string& msg) {
         return false;
     }
 
-    std::string registro = "[Para: " + u->getNome() + 
-                           " (ID: " + std::to_string(u->getId()) + ")] " + msg;
+    std::string registro = "[Para: " + u->getNome() + " (ID: " + std::to_string(u->getId()) + ")] " + msg;
     
     historicoNotificacoes.push_back(registro);
     return true;
@@ -26,9 +25,7 @@ void ServicoNotificacao::notificarMudancaSetor(Atendimento* a) {
     }
 
     int prioridadeNum = static_cast<int>(a->getPrioridade());
-    std::string registro = "[Mudanca de Setor] Paciente ID " + a->getIdPaciente() + 
-                           " (Prioridade " + std::to_string(prioridadeNum) + 
-                           ") deve ser transferido de setor.";
+    std::string registro = "[Mudanca de Setor] Paciente ID " + a->getIdPaciente() + "(Prioridade " + std::to_string(prioridadeNum) + ") deve ser transferido de setor.";
                            
     historicoNotificacoes.push_back(registro);
 }
@@ -38,11 +35,7 @@ void ServicoNotificacao::alertarSobrecarga(Setor* s) {
         return;
     }
 
-    std::string registro = "[ALERTA DE SOBRECARGA] O setor " + s->getNome() + 
-                           " (ID: " + std::to_string(s->getId()) + 
-                           ") atingiu o limite critico de lotacao (" + 
-                           std::to_string(s->calcularLotacao()) + "/" + 
-                           std::to_string(s->getCapacidade()) + ")!";
+    std::string registro = "[ALERTA DE SOBRECARGA] O setor " + s->getNome() + " (ID: " + std::to_string(s->getId()) + ") atingiu o limite critico de lotacao (" + std::to_string(s->calcularLotacao()) + "/" + std::to_string(s->getCapacidade()) + ")!";
     
     historicoNotificacoes.push_back(registro);
 }
@@ -52,9 +45,7 @@ void ServicoNotificacao::chamarPaciente(Paciente* p) {
         return;
     }
 
-    std::string registro = "[CHAMADA] Paciente " + p->getNome() + 
-                           " (ID: " + std::to_string(p->getId()) + 
-                           "), comparecer ao atendimento.";
+    std::string registro = "[CHAMADA] Paciente " + p->getNome() + " (ID: " + std::to_string(p->getId()) + "), comparecer ao atendimento.";
     
     historicoNotificacoes.push_back(registro);
 }
