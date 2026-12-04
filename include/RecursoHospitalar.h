@@ -13,8 +13,8 @@ public:
     RecursoHospitalar(int id, std::string nome, std::string descricao);
     virtual ~RecursoHospitalar();
 
-    int getId();
-    std::string getNome();
-    std::string getDescricao();
+    int getId() const;
+    std::string getNome() const;
+    std::string getDescricao() const;
 };
 #endif // RECURSOHOSPITALAR_H

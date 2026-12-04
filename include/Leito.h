@@ -19,10 +19,10 @@ public:
     void bloquear();
     void liberar();
     void desbloquear();
-    bool verificarDisponibilidade();
-    StatusLeito getStatus();
-    Paciente* getPaciente();
+    bool verificarDisponibilidade() const;
+    StatusLeito getStatus() const;
+    Paciente* getPaciente() const;
     
-    int getId();
+    int getId() const;
 };
 #endif // LEITO_H

@@ -19,10 +19,10 @@ public:
     void adicionarSetor(Setor* s);
     void removerSetor(Setor* s);
     void removerSetor(int sID);
-    Setor* buscarSetor(int id);
+    Setor* buscarSetor(int id) const;
     const std::vector<Setor*>& getSetores() const;
 
-    std::string getNome();
-    std::string getEndereco();
+    std::string getNome() const;
+    std::string getEndereco() const;
 };
 #endif // HOSPITAL_H

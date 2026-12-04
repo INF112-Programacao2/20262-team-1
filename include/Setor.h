@@ -24,24 +24,24 @@ public:
 
     void adicionarLeito(Leito* l);
     void removerLeito(Leito* l);
-    Leito* buscarLeito(int id);
+    Leito* buscarLeito(int id) const;
 
     void adicionarRecurso(RecursoHospitalar* r);
     void removerRecurso(RecursoHospitalar* r);
-    RecursoHospitalar* buscarRecurso(int id);
+    RecursoHospitalar* buscarRecurso(int id) const;
 
     void adicionarEspecialidade(Especialidade* e);
     void removerEspecialidade(Especialidade* e);
-    Especialidade* buscarEspecialidade(int id);
+    Especialidade* buscarEspecialidade(int id) const;
 
-    int calcularLotacao();
-    std::vector<Leito*> consultarLeitosDisponiveis();
-    std::vector<RecursoHospitalar*> consultarRecursos();
+    int calcularLotacao() const;
+    std::vector<Leito*> consultarLeitosDisponiveis() const;
+    std::vector<RecursoHospitalar*> consultarRecursos() const;
     
-    int getId();
-    std::string getNome();
-    std::string getDescricao();
-    int getCapacidade();
+    int getId() const;
+    std::string getNome() const;
+    std::string getDescricao() const;
+    int getCapacidade() const;
     const std::vector<Leito*>& getLeitos() const;
     const std::vector<Especialidade*>& getEspecialidades() const;
 };

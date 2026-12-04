@@ -30,10 +30,10 @@ void Leito::liberar() {
         m_status = StatusLeito::DISPONIVEL;
     }
 }
-StatusLeito Leito::getStatus(){
+StatusLeito Leito::getStatus() const {
     return m_status;
 }
-Paciente* Leito::getPaciente(){
+Paciente* Leito::getPaciente() const {
     return m_paciente;
 }
 void Leito::desbloquear(){
@@ -42,10 +42,10 @@ void Leito::desbloquear(){
     }
 }
 
-bool Leito::verificarDisponibilidade() {
+bool Leito::verificarDisponibilidade() const {
     return m_status == StatusLeito::DISPONIVEL;
 }
 
-int Leito::getId() {
+int Leito::getId() const {
     return m_id;
 }

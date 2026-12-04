@@ -12,11 +12,11 @@ public:
     Equipamento(int id, std::string nome, std::string descricao);
     ~Equipamento();
 
-    bool verificarDisponibilidade();
+    bool verificarDisponibilidade() const;
     void reservar();
     void liberar();
     void iniciarManutencao();
     void finalizarManutencao();
-    StatusEquipamento getStatus();
+    StatusEquipamento getStatus() const;
 };
 #endif // EQUIPAMENTO_H
