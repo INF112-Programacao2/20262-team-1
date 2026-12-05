@@ -13,6 +13,7 @@ private:
     int m_idade;
 
 public:
+    // Lanca invalid_argument se o nome ou o cpf estiverem vazios ou se a idade for negativa
     Usuario(int id, const std::string& nome, const std::string& cpf, int idade);
     virtual ~Usuario();
 
@@ -23,6 +24,7 @@ public:
     std::string getCpf() const;
     int getIdade() const;
 
+    // Lancam invalid_argument se o valor nao for valido
     void setNome(const std::string& nome);
     void setIdade(int idade);
 };

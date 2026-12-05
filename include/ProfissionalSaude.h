@@ -12,7 +12,10 @@ class Especialidade;
 class ProfissionalSaude : public Funcionario {
 private:
     std::string m_registro;               // CRM ou COREN
-    Especialidade* m_especialidade;       // nao e dono, a especialidade pertence ao Setor
+
+    // guarda so o id e o nome (copia), porque a especialidade pertence ao Setor e ele pode apagar
+    int m_especialidadeId;                // -1 se nao tem especialidade
+    std::string m_especialidadeNome;
 
 public:
     ProfissionalSaude(int id, const std::string& nome, const std::string& cpf, int idade,
@@ -26,8 +29,10 @@ public:
     void realizarAtendimento(Atendimento* atendimento);
 
     std::string getRegistro() const;
-    Especialidade* getEspecialidade() const;
-    void setEspecialidade(Especialidade* especialidade);
+    bool temEspecialidade() const;
+    int getEspecialidadeId() const;
+    std::string getEspecialidadeNome() const;
+    void setEspecialidade(Especialidade* especialidade);   // copia id e nome, nullptr limpa
 };
 
 #endif
