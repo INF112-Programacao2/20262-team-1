@@ -256,15 +256,8 @@ std::string SimuladorHospitalar::compararCenarios() const {
 }
 
 void SimuladorHospitalar::resetarSimulacao() {
-    // 1. Remove da fila os atendimentos que vieram do lote antes de apagar eles da memoria
-    if (m_fila != nullptr) {
-        for (Atendimento* a : m_processadorLote.getAtendimentosImportados()) {
-            m_fila->removerAtendimento(a);
-        }
-    }
-    m_processadorLote.limparDados();
-
-    // 2. Libera todos os leitos que foram ocupados ou bloqueados pela simulacao
+    // 1. Libera PRIMEIRO todos os leitos ocupados ou bloqueados pela simulacao
+    // (evita que um leito aponte para um paciente do lote que sera apagado no passo 2)
     for (Leito* leito : m_leitosAlterados) {
         if (leito != nullptr) {
             leito->liberar();
@@ -272,14 +265,119 @@ void SimuladorHospitalar::resetarSimulacao() {
     }
     m_leitosAlterados.clear();
 
-    // 3. Apaga os pacientes ficticios criados na simulacao de sobrecarga
+    // 2. Remove da fila os atendimentos que vieram do lote antes de apaga-los da memoria
+    if (m_fila != nullptr) {
+        for (Atendimento* a : m_processadorLote.getAtendimentosImportados()) {
+            m_fila->removerAtendimento(a);
+        }
+    }
+    m_processadorLote.limparDados();
+
+    // 3. Apaga os pacientes ficticios criados pelo simulador (sobrecarga, interdicao ou fallback)
     for (Paciente* p : m_pacientesSimulados) {
         delete p;
     }
     m_pacientesSimulados.clear();
 
+    // 4. Limpa o historico de snapshots da simulacao encerrada
     m_snapshots.clear();
 }
+
+    // Adicionar metodo para simulação hospitalar quando clicar em chamar proximo
+std::string SimuladorHospitalar::simularProximoAtendimento(const std::vector<Setor*>& setores) {
+    // verifica se a fila esta conectada e se ha alguem aguardando
+    if (m_fila == nullptr || m_fila->estaVazia()) {
+        std::string msg = "Fila vazia: nenhum paciente aguardando atendimento.";
+        imprimirConsole(msg);
+        return msg;
+    }
+
+    //retira da fila o paciente mais prioritario (ordenado por gravidade/triagem)
+    Atendimento* atendimento = m_fila->chamarProximo();
+    if (atendimento == nullptr) {
+        return "Erro ao chamar o proximo paciente da fila.";
+    }
+
+    //recupera o ponteiro do Paciente associado a esse atendimento.
+    // caso o atendimento nao possua um objeto Paciente vinculado (nullptr),
+    // cria um paciente temporario de seguranca para o Leito nao rejeitar a alocacao.
+    Paciente* paciente = atendimento->getPaciente();
+    if (paciente == nullptr) {
+        int idFicticio = 7000 + static_cast<int>(m_pacientesSimulados.size());
+        paciente = new Paciente(
+            idFicticio,
+            "Paciente_Fila_" + atendimento->getIdPaciente(),
+            "000.000.000-00",
+            40
+        );
+        // guarda no vetor para que o resetarSimulacao() apague da memoria depois
+        m_pacientesSimulados.push_back(paciente);
+    }
+
+    // Notifica no painel de chamadas que o paciente foi chamado da triagem
+    if (m_notificador != nullptr) {
+        m_notificador->chamarPaciente(paciente);
+    }
+
+    //Consulta o GerenciadorFluxo para decidir qual setor e mais adequado para a gravidade do caso
+    Setor* setorDestino = nullptr;
+    if (m_gerenciador != nullptr) {
+        setorDestino = m_gerenciador->recomendarProximoSetor(atendimento, setores);
+    }
+
+    // Se nenhum setor estiver apto/disponivel, registra cenario de colapso
+    if (setorDestino == nullptr) {
+        std::string msg = "[COLAPSO] Paciente " + paciente->getNome() +
+                          " saiu da fila, mas nao ha nenhum setor disponivel para interna-lo!";
+        imprimirConsole(msg);
+        registrarLog(msg, "Falta de leitos disponiveis na simulacao");
+        return msg;
+    }
+
+    //Busca um leito livre dentro do setor recomendado
+    std::vector<Leito*> livres = setorDestino->consultarLeitosDisponiveis();
+    if (livres.empty() || livres.front() == nullptr) {
+        std::string msg = "[SEM VAGA] Setor " + setorDestino->getNome() +
+                          " esta lotado; nao foi possivel alocar " + paciente->getNome() + ".";
+        imprimirConsole(msg);
+        registrarLog(msg, "Setor recomendado sem leitos livres");
+        return msg;
+    }
+
+    //Aloca o paciente no primeiro leito disponivel encontrado
+    Leito* leitoEscolhido = livres.front();
+    leitoEscolhido->alocarPaciente(paciente);
+
+    // Anota esse leito em m_leitosAlterados para que o resetarSimulacao() consiga
+    // libera-lo depois sem afetar os pacientes reais que ja estavam internados.
+    if (std::find(m_leitosAlterados.begin(), m_leitosAlterados.end(), leitoEscolhido) == m_leitosAlterados.end()) {
+        m_leitosAlterados.push_back(leitoEscolhido);
+    }
+
+    // Monta o resumo da operacao e registra no console e na auditoria
+    std::string resultado = "Paciente " + paciente->getNome() +
+                            " encaminhado para " + setorDestino->getNome() +
+                            " (Leito #" + std::to_string(leitoEscolhido->getId()) + ").";
+    imprimirConsole(resultado);
+    registrarLog(resultado, "Alocacao automatica via fila na simulacao");
+
+    // Verifica imediatamente se essa nova internacao fez o setor atingir o limite critico
+    if (m_gerenciador != nullptr && m_gerenciador->monitorarSobrecargas(setorDestino)) {
+        if (m_notificador != nullptr) {
+            m_notificador->alertarSobrecarga(setorDestino);
+        }
+        registrarLog(
+            "Sobrecarga atingida em " + setorDestino->getNome(),
+            "Limite critico atingido apos alocacao da fila"
+        );
+        resultado += " [ALERTA: " + setorDestino->getNome() + " entrou em sobrecarga!]";
+    }
+
+    return resultado;
+}
+
+
+
 
 void SimuladorHospitalar::setCenarioAtivo(const std::string& nome) {
     m_cenarioAtivo = nome;
