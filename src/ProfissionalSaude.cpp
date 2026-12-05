@@ -11,7 +11,10 @@ ProfissionalSaude::ProfissionalSaude(int id, const std::string& nome, const std:
                                      const std::string& registro, Especialidade* especialidade)
     : Funcionario(id, nome, cpf, idade, matricula),
       m_registro(registro),
-      m_especialidade(especialidade) {}
+            m_especialidadeId(-1),
+      m_especialidadeNome("") {
+    setEspecialidade(especialidade);
+}
 
 std::string ProfissionalSaude::getCargo() const {
     return CARGO_PROFISSIONAL;
@@ -20,8 +23,8 @@ std::string ProfissionalSaude::getCargo() const {
 void ProfissionalSaude::visualizarDados() const {
     Funcionario::visualizarDados();
     std::cout << "   Registro: " << m_registro;
-    if (m_especialidade != nullptr) {
-        std::cout << " | Especialidade: " << m_especialidade->getNome();
+       if (temEspecialidade()) {
+        std::cout << " | Especialidade: " << m_especialidadeNome;
     }
     std::cout << "\n";
 }
@@ -39,12 +42,25 @@ void ProfissionalSaude::realizarAtendimento(Atendimento* atendimento) {
 std::string ProfissionalSaude::getRegistro() const {
     return m_registro;
 }
+bool ProfissionalSaude::temEspecialidade() const {
+    return m_especialidadeId != -1;
+}
 
-Especialidade* ProfissionalSaude::getEspecialidade() const {
-    return m_especialidade;
+int ProfissionalSaude::getEspecialidadeId() const {
+    return m_especialidadeId;
+}
+
+std::string ProfissionalSaude::getEspecialidadeNome() const {
+    return m_especialidadeNome;
 }
 
 //SETTERS
 void ProfissionalSaude::setEspecialidade(Especialidade* especialidade) {
-    m_especialidade = especialidade;
+    if (especialidade == nullptr) {
+        m_especialidadeId = -1;
+        m_especialidadeNome = "";
+        return;
+    }
+    m_especialidadeId = especialidade->getId();
+    m_especialidadeNome = especialidade->getNome();
 }
