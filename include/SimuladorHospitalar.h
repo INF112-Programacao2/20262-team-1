@@ -63,6 +63,9 @@ public:
 
     void setModoHeadless(bool headless);
     bool isModoHeadless() const;
+
+    // Retira o paciente mais grave da fila, recomenda setor, tenta alocar em um leito e monitora sobrecarga
+    std::string simularProximoAtendimento(const std::vector<Setor*>& setores);
 };
 
 #endif 

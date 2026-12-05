@@ -15,6 +15,7 @@ public:
 
     void retirar(double qtd);
     void reabastecer(double qtd);
-    double getQuantidade();
+    double getQuantidade() const;
+    std::string getUnidadeMedida() const;
 };
 #endif // MATERIAL_H

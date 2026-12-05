@@ -7,16 +7,24 @@ Hospital::Hospital(std::string nome, std::string endereco){
 }
 
 Hospital::~Hospital() {
-    while (m_setores.size()>0) {
-        delete m_setores[0];
+    for (Setor* s : m_setores) {
+        delete s;
     }
     m_setores.clear();
 }
 
 void Hospital::adicionarSetor(Setor* s) {
-    if (s != nullptr) {
-        m_setores.push_back(s);
+    if (s == nullptr) {
+        return;
     }
+
+    for (Setor* existente : m_setores) {
+        if (existente == s || existente->getId() == s->getId()) {
+            return;
+        }
+    }
+
+    m_setores.push_back(s);
 }
 
 void Hospital::removerSetor(Setor* s) {
@@ -41,7 +49,7 @@ void Hospital::removerSetor(int sID) {
     }
 }
 
-Setor* Hospital::buscarSetor(int id) {
+Setor* Hospital::buscarSetor(int id) const {
     for (int i=0; i<static_cast<int>(m_setores.size()); i++) {
         if (m_setores[i]->getId() == id) {
             return m_setores[i];
@@ -50,10 +58,14 @@ Setor* Hospital::buscarSetor(int id) {
     return nullptr;
 }
 
-std::string Hospital::getNome() {
+const std::vector<Setor*>& Hospital::getSetores() const {
+    return m_setores;
+}
+
+std::string Hospital::getNome() const {
     return m_nome;
 }
 
-std::string Hospital::getEndereco() {
+std::string Hospital::getEndereco() const {
     return m_endereco;
 }

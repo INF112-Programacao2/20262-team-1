@@ -18,8 +18,11 @@ public:
     void alocarPaciente(Paciente* p);
     void bloquear();
     void liberar();
-    bool verificarDisponibilidade();
+    void desbloquear();
+    bool verificarDisponibilidade() const;
+    StatusLeito getStatus() const;
+    Paciente* getPaciente() const;
     
-    int getId();
+    int getId() const;
 };
 #endif // LEITO_H

@@ -13,8 +13,8 @@ public:
     Especialidade(int id, std::string nome, std::string descricao);
     ~Especialidade();
     
-    int getId();
-    std::string getNome();
-    std::string getDescricao();
+    int getId() const;
+    std::string getNome() const;
+    std::string getDescricao() const;
 };
 #endif // ESPECIALIDADE_H

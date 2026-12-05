@@ -8,14 +8,14 @@ RecursoHospitalar::RecursoHospitalar(int id, std::string nome, std::string descr
 
 RecursoHospitalar::~RecursoHospitalar()=default;
 
-int RecursoHospitalar::getId() {
+int RecursoHospitalar::getId() const {
     return m_id;
 }
 
-std::string RecursoHospitalar::getNome() {
+std::string RecursoHospitalar::getNome() const {
     return m_nome;
 }
 
-std::string RecursoHospitalar::getDescricao() {
+std::string RecursoHospitalar::getDescricao() const {
     return m_descricao;
 }

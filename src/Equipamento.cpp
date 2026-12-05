@@ -7,7 +7,7 @@ Equipamento::Equipamento(int id, std::string nome, std::string descricao) : Recu
 
 Equipamento::~Equipamento()=default;
 
-bool Equipamento::verificarDisponibilidade() {
+bool Equipamento::verificarDisponibilidade() const {
     return m_status == StatusEquipamento::DISPONIVEL;
 }
 
@@ -27,6 +27,10 @@ void Equipamento::iniciarManutencao() {
     if (m_status == StatusEquipamento::DISPONIVEL) {
         m_status = StatusEquipamento::EM_MANUTENCAO;
     }
+}
+
+StatusEquipamento Equipamento::getStatus() const {
+    return m_status;
 }
 
 void Equipamento::finalizarManutencao() {

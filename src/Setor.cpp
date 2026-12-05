@@ -1,15 +1,14 @@
-
 #include "Setor.h"
 #include "Leito.h"
 #include "RecursoHospitalar.h"
 #include "Especialidade.h"
 
-Setor::Setor(int id, std::string nome, std::string descricao){
-    m_id=id;
-    m_nome=nome;
-    m_descricao=descricao;
-    m_capacidadeMaxima=0;
-}
+Setor::Setor(int id, std::string nome, std::string descricao, NivelComplexidade complexidade)
+    : m_id(id),
+      m_nome(nome),
+      m_descricao(descricao),
+      m_capacidadeMaxima(0),
+      m_complexidade(complexidade) {}
 
 Setor::~Setor(){
     for (Leito* l : m_leitos){
@@ -55,7 +54,7 @@ void Setor::removerLeito(Leito* l){
     }
 }
 
-Leito* Setor::buscarLeito(int id){
+Leito* Setor::buscarLeito(int id) const {
     for (Leito* l : m_leitos){
         if (l != nullptr && l->getId() == id){
             return l;
@@ -88,7 +87,7 @@ void Setor::removerRecurso(RecursoHospitalar* r){
     }
 }
 
-RecursoHospitalar* Setor::buscarRecurso(int id){
+RecursoHospitalar* Setor::buscarRecurso(int id) const {
     for (RecursoHospitalar* r : m_recursos){
         if (r != nullptr && r->getId() == id){
             return r;
@@ -122,7 +121,7 @@ void Setor::removerEspecialidade(Especialidade* e){
     }
 }
 
-Especialidade* Setor::buscarEspecialidade(int id){
+Especialidade* Setor::buscarEspecialidade(int id) const {
     for (Especialidade* e : m_especialidades){
         if (e != nullptr && e->getId() == id){
             return e;
@@ -134,7 +133,7 @@ Especialidade* Setor::buscarEspecialidade(int id){
 
 // CONSULTAS
 
-int Setor::calcularLotacao(){
+int Setor::calcularLotacao() const {
     int lotacao = 0;
 
     for (Leito* l : m_leitos){
@@ -146,7 +145,7 @@ int Setor::calcularLotacao(){
     return lotacao;
 }
 
-std::vector<Leito*> Setor::consultarLeitosDisponiveis(){
+std::vector<Leito*> Setor::consultarLeitosDisponiveis() const {
     std::vector<Leito*> disponiveis;
 
     for (Leito* l : m_leitos){
@@ -158,24 +157,43 @@ std::vector<Leito*> Setor::consultarLeitosDisponiveis(){
     return disponiveis;
 }
 
-std::vector<RecursoHospitalar*> Setor::consultarRecursos(){
+std::vector<RecursoHospitalar*> Setor::consultarRecursos() const {
     return m_recursos;
 }
 
 // GETTERS
 
-int Setor::getId(){
+int Setor::getId() const {
     return m_id;
 }
 
-std::string Setor::getNome(){
+std::string Setor::getNome() const {
     return m_nome;
 }
 
-std::string Setor::getDescricao(){
+std::string Setor::getDescricao() const {
     return m_descricao;
 }
 
-int Setor::getCapacidade(){
+int Setor::getCapacidade() const {
     return m_capacidadeMaxima;
+}
+
+
+const std::vector<Leito*>& Setor::getLeitos() const {
+    return m_leitos;
+}
+
+const std::vector<Especialidade*>& Setor::getEspecialidades() const {
+    return m_especialidades;
+}
+
+
+// Para o gerenciadorFluxo
+NivelComplexidade Setor::getComplexidade() const {
+    return m_complexidade;
+}
+
+void Setor::setComplexidade(NivelComplexidade complexidade) {
+    m_complexidade = complexidade;
 }

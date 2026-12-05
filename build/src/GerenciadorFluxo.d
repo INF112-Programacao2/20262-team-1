@@ -6,7 +6,7 @@ build/src/GerenciadorFluxo.o: src/GerenciadorFluxo.cpp \
  src/../include/Paciente.h src/../include/Prioridade.h \
  src/../include/ReceitaMedica.h src/../include/ItemReceita.h \
  src/../include/Medicamento.h src/../include/FilaAtendimento.h \
- src/../include/Setor.h
+ src/../include/Paciente.h src/../include/Setor.h
 src/../include/GerenciadorFluxo.h:
 src/../include/Atendimento.h:
 src/../include/FilaAtendimento.h:
@@ -21,4 +21,5 @@ src/../include/ReceitaMedica.h:
 src/../include/ItemReceita.h:
 src/../include/Medicamento.h:
 src/../include/FilaAtendimento.h:
+src/../include/Paciente.h:
 src/../include/Setor.h:
