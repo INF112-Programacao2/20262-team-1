@@ -11,7 +11,9 @@ class Setor;
 class Funcionario : public Usuario {
 private:
     std::string m_matricula;
-    Setor* m_setor;   // nullptr se ainda nao foi alocado em nenhum setor
+        // guarda so o id e o nome do setor (copia), porque quem apaga o Setor e o Hospital
+    int m_setorId;               // -1 se ainda nao foi alocado em nenhum setor
+    std::string m_setorNome; 
 
 public:
     Funcionario(int id, const std::string& nome, const std::string& cpf, int idade,
@@ -21,8 +23,10 @@ public:
     void visualizarDados() const override;
 
     std::string getMatricula() const;
-    Setor* getSetor() const;
-    void setSetor(Setor* setor);
+        bool temSetor() const;
+    int getSetorId() const;
+    std::string getSetorNome() const;
+    void setSetor(Setor* setor); // copia id e nome, nullptr tira do setor
 };
 
 #endif

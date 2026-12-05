@@ -33,7 +33,7 @@ int main() {
     std::cout << "\n[2] Alocando o medico em um setor...\n";
     Setor* cardiologia = new Setor(10, "Cardiologia", "Setor do coracao");
     medico.setSetor(cardiologia);
-    std::cout << "Setor do medico: " << medico.getSetor()->getNome() << " (Esperado: Cardiologia)\n";
+    std::cout << "Setor do medico: " << medico.getSetorNome()<< " (Esperado: Cardiologia)\n";
     medico.setSetor(nullptr);
     delete cardiologia;
 
