@@ -80,20 +80,24 @@ Setor* GerenciadorFluxo::recomendarProximoSetor(Atendimento* a, const std::vecto
     }
 
     Setor* melhorSetor = nullptr;
-    int melhorAdequacao = 999;          // Menor valor = melhor encaixe clinico (1 vence 2)
+    int melhorAdequacao = 999;          // Menor valor = melhor encaixe clinico
     double menorTaxaOcupacao = 101.0;   // Desempate por menor percentual de lotacao
 
     int prioridade = a->getPrioridade();
     bool isEmergencia = (prioridade >= 4);
-    bool isAdulto = (a->getPaciente() != nullptr && a->getPaciente()->getIdade() >= 18);
+    bool temPaciente = (a->getPaciente() != nullptr);
+    bool isAdulto  = (temPaciente && a->getPaciente()->getIdade() >= 18);
+    bool isCrianca = (temPaciente && a->getPaciente()->getIdade() < 18);
 
     for (Setor* setor : setoresAtivos) {
         if (setor == nullptr || monitorarSobrecargas(setor)) {
             continue;
         }
 
+        bool pediatrico = ehSetorPediatrico(setor);
+
         // Adulto nao e encaminhado para setores pediatricos
-        if (isAdulto && ehSetorPediatrico(setor)) {
+        if (isAdulto && pediatrico) {
             continue;
         }
 
@@ -111,6 +115,10 @@ Setor* GerenciadorFluxo::recomendarProximoSetor(Atendimento* a, const std::vecto
         if (adequacao == 0) {
             continue; // Setor incompativel com a gravidade do paciente
         }
+
+        // Da preferencia a setores pediatricos quando o paciente e crianca,
+        // mantendo a prioridade da complexidade clinica (ex: crianca P5 vai para UTI se nao houver UTI pediatrica)
+        adequacao = adequacao * 2 - (isCrianca && pediatrico ? 1 : 0);
 
         double taxaOcupacao = (static_cast<double>(setor->calcularLotacao()) / capacidade) * 100.0;
 
