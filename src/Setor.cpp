@@ -3,12 +3,12 @@
 #include "RecursoHospitalar.h"
 #include "Especialidade.h"
 
-Setor::Setor(int id, std::string nome, std::string descricao){
-    m_id=id;
-    m_nome=nome;
-    m_descricao=descricao;
-    m_capacidadeMaxima=0;
-}
+Setor::Setor(int id, std::string nome, std::string descricao, NivelComplexidade complexidade)
+    : m_id(id),
+      m_nome(nome),
+      m_descricao(descricao),
+      m_capacidadeMaxima(0),
+      m_complexidade(complexidade) {}
 
 Setor::~Setor(){
     for (Leito* l : m_leitos){
@@ -186,4 +186,14 @@ const std::vector<Leito*>& Setor::getLeitos() const {
 
 const std::vector<Especialidade*>& Setor::getEspecialidades() const {
     return m_especialidades;
+}
+
+
+// Para o gerenciadorFluxo
+NivelComplexidade Setor::getComplexidade() const {
+    return m_complexidade;
+}
+
+void Setor::setComplexidade(NivelComplexidade complexidade) {
+    m_complexidade = complexidade;
 }

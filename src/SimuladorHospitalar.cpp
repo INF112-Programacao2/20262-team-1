@@ -256,8 +256,8 @@ std::string SimuladorHospitalar::compararCenarios() const {
 }
 
 void SimuladorHospitalar::resetarSimulacao() {
-    // 1. Libera PRIMEIRO todos os leitos ocupados ou bloqueados pela simulacao
-    // (evita que um leito aponte para um paciente do lote que sera apagado no passo 2)
+    // Libera PRIMEIRO todos os leitos ocupados ou bloqueados pela simulacao
+    // (evita que um leito aponte para um paciente do lote que sera apagado
     for (Leito* leito : m_leitosAlterados) {
         if (leito != nullptr) {
             leito->liberar();
@@ -265,7 +265,7 @@ void SimuladorHospitalar::resetarSimulacao() {
     }
     m_leitosAlterados.clear();
 
-    // 2. Remove da fila os atendimentos que vieram do lote antes de apaga-los da memoria
+    // Remove da fila os atendimentos que vieram do lote antes de apaga-los da memoria
     if (m_fila != nullptr) {
         for (Atendimento* a : m_processadorLote.getAtendimentosImportados()) {
             m_fila->removerAtendimento(a);
@@ -273,13 +273,13 @@ void SimuladorHospitalar::resetarSimulacao() {
     }
     m_processadorLote.limparDados();
 
-    // 3. Apaga os pacientes ficticios criados pelo simulador (sobrecarga, interdicao ou fallback)
+    //Apaga os pacientes ficticios criados pelo simulador (sobrecarga, interdicao ou fallback)
     for (Paciente* p : m_pacientesSimulados) {
         delete p;
     }
     m_pacientesSimulados.clear();
 
-    // 4. Limpa o historico de snapshots da simulacao encerrada
+    //Limpa o historico de snapshots da simulacao encerrada
     m_snapshots.clear();
 }
 
