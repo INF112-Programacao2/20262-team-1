@@ -1,6 +1,7 @@
-#ifndef PROCESSADOR_LOTE_H
-#define PROCESSADOR_LOTE_H
+#ifndef PROCESSADORLOTE_H
+#define PROCESSADORLOTE_H
 
+#include <istream>
 #include <string>
 #include <vector>
 
@@ -14,21 +15,25 @@ private:
     std::vector<Paciente*> m_pacientesImportados;
     std::vector<Atendimento*> m_atendimentosImportados;
 
-public:
-    ProcessadorLote(const std::string& arquivoEntrada = "");
-    ~ProcessadorLote();
+    bool importarDeStream(std::istream& fluxo);
 
-    bool importarDados();
-    int processarPacientes(FilaAtendimento* fila);
+public:
+    explicit ProcessadorLote(const std::string& arquivoEntrada = "");
+    ~ProcessadorLote();
 
     void setArquivoEntrada(const std::string& caminho);
     std::string getArquivoEntrada() const;
 
+    bool importarDados();
+    bool importarDeTexto(const std::string& conteudoCsv);
+    int processarPacientes(FilaAtendimento* fila);
+
+    void limparDados();
+    void liberarPosse();
+
     const std::vector<Paciente*>& getPacientesImportados() const;
     const std::vector<Atendimento*>& getAtendimentosImportados() const;
     int getQuantidadeImportada() const;
-
-    void limparDados();
 };
 
-#endif
+#endif // PROCESSADORLOTE_H

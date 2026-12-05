@@ -347,6 +347,7 @@ std::string SimuladorHospitalar::simularProximoAtendimento(const std::vector<Set
     //Aloca o paciente no primeiro leito disponivel encontrado
     Leito* leitoEscolhido = livres.front();
     leitoEscolhido->alocarPaciente(paciente);
+    atendimento->inicializar();
 
     // Anota esse leito em m_leitosAlterados para que o resetarSimulacao() consiga
     // libera-lo depois sem afetar os pacientes reais que ja estavam internados.

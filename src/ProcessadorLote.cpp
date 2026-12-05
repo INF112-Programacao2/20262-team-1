@@ -4,16 +4,27 @@
 #include "../include/FilaAtendimento.h"
 #include "../include/Prioridade.h"
 
+#include <algorithm>
+#include <cctype>
 #include <fstream>
 #include <sstream>
-#include <algorithm>
 #include <stdexcept>
+
+namespace {
+    // Remove espacos/tabs/\r nas pontas da string
+    std::string limparBordas(std::string s) {
+        auto naoEspaco = [](unsigned char c) { return !std::isspace(c); };
+        s.erase(s.begin(), std::find_if(s.begin(), s.end(), naoEspaco));
+        s.erase(std::find_if(s.rbegin(), s.rend(), naoEspaco).base(), s.end());
+        return s;
+    }
+}
 
 ProcessadorLote::ProcessadorLote(const std::string& arquivoEntrada)
     : m_arquivoEntrada(arquivoEntrada) {}
 
 ProcessadorLote::~ProcessadorLote() {
-    // Garante que tudo que foi alocado com new seja apagado quando o objeto morrer
+    // Garante que tudo que ainda estiver sob posse do processador seja apagado
     limparDados();
 }
 
@@ -26,7 +37,6 @@ std::string ProcessadorLote::getArquivoEntrada() const {
 }
 
 void ProcessadorLote::limparDados() {
-    // Apaga os atendimentos e pacientes da memoria para nao dar vazamento (memory leak)
     for (Atendimento* a : m_atendimentosImportados) {
         delete a;
     }
@@ -36,6 +46,119 @@ void ProcessadorLote::limparDados() {
         delete p;
     }
     m_pacientesImportados.clear();
+}
+
+void ProcessadorLote::liberarPosse() {
+    // Limpa os vetores SEM dar delete — quem chamou assume a responsabilidade
+    // pela memoria dos pacientes e atendimentos importados
+    m_atendimentosImportados.clear();
+    m_pacientesImportados.clear();
+}
+
+bool ProcessadorLote::importarDeStream(std::istream& fluxo) {
+    // Limpa antes de ler para nao misturar com dados de uma importacao antiga
+    limparDados();
+
+    std::string linha;
+    int numeroLinha = 0;
+
+    // Formato esperado do CSV:
+    // idPaciente;nome;cpf;idade;prioridade;tempoEstimadoMin;idAtendimento;data
+    while (std::getline(fluxo, linha)) {
+        numeroLinha++;
+
+        // Remove BOM UTF-8 caso o CSV tenha sido salvo pelo Excel
+        if (numeroLinha == 1 && linha.size() >= 3 &&
+            static_cast<unsigned char>(linha[0]) == 0xEF &&
+            static_cast<unsigned char>(linha[1]) == 0xBB &&
+            static_cast<unsigned char>(linha[2]) == 0xBF) {
+            linha.erase(0, 3);
+        }
+
+        // Remove '\r' (quebra de linha do Windows) e espacos extras nas pontas
+        linha = limparBordas(linha);
+
+        // Pula linhas em branco ou comentarios no arquivo
+        if (linha.empty() || linha[0] == '#') {
+            continue;
+        }
+
+        // Se a primeira linha util for o cabecalho do CSV, ignora ela
+        if (linha.find("idPaciente") != std::string::npos) {
+            continue;
+        }
+
+        // Quebra a linha nos ';' e limpa espacos de cada campo
+        std::stringstream ss(linha);
+        std::string campo;
+        std::vector<std::string> colunas;
+
+        while (std::getline(ss, campo, ';')) {
+            colunas.push_back(limparBordas(campo));
+        }
+
+        if (colunas.size() < 8) {
+            limparDados();
+            throw std::runtime_error("Erro na linha " + std::to_string(numeroLinha) +
+                                     ": colunas insuficientes (esperado 8, encontrado " +
+                                     std::to_string(colunas.size()) + ").");
+        }
+
+        Paciente* paciente = nullptr;
+        Atendimento* atendimento = nullptr;
+
+        try {
+            int idPaciente = std::stoi(colunas[0]);
+            std::string nome = colunas[1];
+            std::string cpf = colunas[2];
+            int idade = std::stoi(colunas[3]);
+            int prioridade = std::stoi(colunas[4]);
+            double tempoEstimado = std::stod(colunas[5]);
+            int idAtendimento = std::stoi(colunas[6]);
+            std::string data = colunas[7];
+
+            if (nome.empty()) {
+                throw std::invalid_argument("nome do paciente vazio");
+            }
+            if (idade < 0 || tempoEstimado < 0.0) {
+                throw std::invalid_argument("idade ou tempo estimado negativo");
+            }
+
+            // Trava a prioridade entre 1 e 5 caso venha algum numero fora da faixa
+            prioridade = std::max(PRIORIDADE_MINIMA, std::min(PRIORIDADE_MAXIMA, prioridade));
+
+            paciente = new Paciente(idPaciente, nome, cpf, idade);
+            paciente->atualizarPrioridade(static_cast<Prioridade>(prioridade));
+
+            std::string codigoPaciente = "P" + std::to_string(idPaciente);
+            atendimento = new Atendimento(
+                prioridade,
+                tempoEstimado,
+                codigoPaciente,
+                idAtendimento,
+                data,
+                paciente
+            );
+
+            paciente->adicionarAtendimento(atendimento);
+
+            m_pacientesImportados.push_back(paciente);
+            m_atendimentosImportados.push_back(atendimento);
+
+        } catch (const std::exception& e) {
+            delete atendimento;
+            delete paciente;
+            limparDados();
+            throw std::runtime_error("Erro na linha " + std::to_string(numeroLinha) + ": " + e.what());
+        }
+    }
+
+    if (fluxo.bad()) {
+        limparDados();
+        throw std::runtime_error("Erro de leitura durante o processamento dos dados.");
+    }
+
+    return !m_atendimentosImportados.empty();
 }
 
 bool ProcessadorLote::importarDados() {
@@ -48,92 +171,18 @@ bool ProcessadorLote::importarDados() {
         throw std::runtime_error("Nao foi possivel abrir o arquivo: " + m_arquivoEntrada);
     }
 
-    // Limpa antes de ler para nao misturar com dados de uma importacao antiga
-    limparDados();
+    bool ok = importarDeStream(arquivo);
+    arquivo.close();
+    return ok;
+}
 
-    std::string linha;
-    int numeroLinha = 0;
-
-    // Formato esperado do CSV:
-    // idPaciente;nome;cpf;idade;prioridade;tempoEstimadoMin;idAtendimento;data
-    while (std::getline(arquivo, linha)) {
-        numeroLinha++;
-
-        // Pula linhas em branco ou comentarios no arquivo
-        if (linha.empty() || linha[0] == '#') {
-            continue;
-        }
-
-        // Se a primeira linha for o cabecalho do CSV, ignora ela
-        if (numeroLinha == 1 && linha.find("idPaciente") != std::string::npos) {
-            continue;
-        }
-
-        // Quebra a linha nos ';' e guarda cada pedaco no vetor colunas
-        std::stringstream ss(linha);
-        std::string campo;
-        std::vector<std::string> colunas;
-
-        while (std::getline(ss, campo, ';')) {
-            colunas.push_back(campo);
-        }
-
-        if (colunas.size() < 8) {
-            arquivo.close();
-            limparDados();
-            throw std::runtime_error("Erro na linha " + std::to_string(numeroLinha) + ": colunas insuficientes.");
-        }
-
-        Paciente* paciente = nullptr;
-        Atendimento* atendimento = nullptr;
-
-        try {
-            // Converte os textos do CSV para os tipos certos
-            int idPaciente = std::stoi(colunas[0]);
-            std::string nome = colunas[1];
-            std::string cpf = colunas[2];
-            int idade = std::stoi(colunas[3]);
-            int prioridade = std::stoi(colunas[4]);
-            double tempoEstimado = std::stod(colunas[5]);
-            int idAtendimento = std::stoi(colunas[6]);
-            std::string data = colunas[7];
-
-            // Trava a prioridade entre 1 e 5 caso venha algum numero fora da faixa no arquivo
-            prioridade = std::max(PRIORIDADE_MINIMA, std::min(PRIORIDADE_MAXIMA, prioridade));
-
-            // Cria o paciente e ja seta a prioridade dele usando o enum
-            paciente = new Paciente(idPaciente, nome, cpf, idade);
-            paciente->atualizarPrioridade(static_cast<Prioridade>(prioridade));
-
-            // Monta o codigo tipo "P1", "P2" e cria o atendimento vinculado a esse paciente
-            std::string codigoPaciente = "P" + std::to_string(idPaciente);
-            atendimento = new Atendimento(
-                prioridade,
-                tempoEstimado,
-                codigoPaciente,
-                idAtendimento,
-                data,
-                paciente
-            );
-
-            // Salva o atendimento no historico do proprio paciente e guarda os ponteiros aqui
-            paciente->adicionarAtendimento(atendimento);
-
-            m_pacientesImportados.push_back(paciente);
-            m_atendimentosImportados.push_back(atendimento);
-
-        } catch (const std::exception& e) {
-            // Se der qualquer erro no meio, limpa o que ja tinha sido alocado antes de estourar o erro
-            delete atendimento;
-            delete paciente;
-            arquivo.close();
-            limparDados();
-            throw std::runtime_error("Erro na linha " + std::to_string(numeroLinha) + ": " + e.what());
-        }
+bool ProcessadorLote::importarDeTexto(const std::string& conteudoCsv) {
+    if (conteudoCsv.empty()) {
+        throw std::invalid_argument("Conteudo CSV vazio.");
     }
 
-    arquivo.close();
-    return !m_atendimentosImportados.empty();
+    std::istringstream fluxo(conteudoCsv);
+    return importarDeStream(fluxo);
 }
 
 int ProcessadorLote::processarPacientes(FilaAtendimento* fila) {
@@ -147,7 +196,6 @@ int ProcessadorLote::processarPacientes(FilaAtendimento* fila) {
 
     int enfileirados = 0;
 
-    // Vai jogando cada atendimento importado na fila (ela mesma ja ordena por prioridade)
     for (Atendimento* atendimento : m_atendimentosImportados) {
         if (atendimento != nullptr && fila->adicionarAtendimento(atendimento)) {
             enfileirados++;
