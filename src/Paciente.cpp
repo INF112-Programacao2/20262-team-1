@@ -4,6 +4,7 @@
 #include <iostream>
 #include <stdexcept>
 
+#include "Acompanhante.h"
 #include "Atendimento.h"
 #include "FilaAtendimento.h"
 
@@ -143,6 +144,17 @@ Acompanhante* Paciente::getAcompanhante() const {
 }
 
 // Passar nullptr remove o acompanhante
+// Liga os dois lados: o paciente guarda o acompanhante e o acompanhante guarda o paciente
 void Paciente::setAcompanhante(Acompanhante* acompanhante) {
+    if (m_acompanhante != nullptr && m_acompanhante != acompanhante) {
+        m_acompanhante->setPaciente(nullptr);   // o antigo deixa de acompanhar
+    }
     m_acompanhante = acompanhante;
+    if (acompanhante != nullptr) {
+        Paciente* antigo = acompanhante->getPaciente();
+        if (antigo != nullptr && antigo != this) {
+            antigo->m_acompanhante = nullptr;   // o outro paciente perde esse acompanhante
+        }
+        acompanhante->setPaciente(this);
+    }
 }
