@@ -16,8 +16,6 @@ TEST_DIR  := tests
 BUILD_DIR := build
 BIN_DIR   := bin
 
-# Inclusão de diretórios de cabeçalhos
-INCLUDES := -I$(INC_DIR) -I$(SRC_DIR)
 
 # Nome dos executáveis finais
 TARGET      := $(BIN_DIR)/programa
@@ -25,6 +23,11 @@ TEST_TARGET := $(BIN_DIR)/test_runner
 
 # Função recursiva para encontrar todos os ficheiros em subpastas
 rwildcard = $(wildcard $1$2) $(foreach d,$(wildcard $1*),$(call rwildcard,$d/,$2))
+
+# Inclusão de diretórios de cabeçalhos
+# Usa include/ e todas as subpastas dele (uma por modulo), sem precisar listar uma por uma
+INC_DIRS := $(sort $(dir $(call rwildcard,$(INC_DIR)/,*.h)))
+INCLUDES := $(addprefix -I,$(INC_DIRS)) -I$(SRC_DIR)
 
 # ------------------------------------------------------------------------------
 # MAPEAMENTO AUTOMÁTICO DE FICHEIROS
