@@ -11,6 +11,8 @@ class Paciente;
 class FilaAtendimento;
 class GerenciadorFluxo;
 class ServicoNotificacao;
+class Usuario;
+class ControleAcesso;
 class RegistroAuditoria;
 
 // Estrutura simples para guardar os dados de cada rodada e comparar depois
@@ -65,7 +67,11 @@ public:
     bool isModoHeadless() const;
 
     // Retira o paciente mais grave da fila, recomenda setor, tenta alocar em um leito e monitora sobrecarga
-    std::string simularProximoAtendimento(const std::vector<Setor*>& setores);
+    // Se passar o ControleAcesso, so atendente pode chamar o proximo (senao lanca AcessoNegadoException)
+    // Sem ele funciona como antes
+    std::string simularProximoAtendimento(const std::vector<Setor*>& setores,
+                                          Usuario* operador = nullptr,
+                                          ControleAcesso* acesso = nullptr);
 };
 
 #endif 
