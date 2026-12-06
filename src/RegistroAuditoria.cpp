@@ -1,4 +1,4 @@
-#include "../include/RegistroAuditoria.h"
+#include "RegistroAuditoria.h"
 #include <ctime>
 #include <cstdio>
 

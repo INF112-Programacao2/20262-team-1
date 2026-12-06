@@ -1,6 +1,6 @@
 
-#include "../include/Atendimento.h"
-#include "../include/Procedimento.h"
+#include "Atendimento.h"
+#include "Procedimento.h"
 
 #include <iostream>
 #include <algorithm>

@@ -1,4 +1,4 @@
-#include "../include/RecursoHospitalar.h"
+#include "RecursoHospitalar.h"
 
 RecursoHospitalar::RecursoHospitalar(int id, std::string nome, std::string descricao) {
     m_id = id;

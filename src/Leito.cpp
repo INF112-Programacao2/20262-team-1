@@ -1,5 +1,5 @@
-#include "../include/Leito.h"
-#include "../include/StatusLeito.h"
+#include "Leito.h"
+#include "StatusLeito.h"
 
 Leito::Leito(int id)
     : m_id(id),

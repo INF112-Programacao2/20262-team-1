@@ -1,8 +1,8 @@
-#include "../include/GerenciadorFluxo.h"
-#include "../include/Atendimento.h"
-#include "../include/FilaAtendimento.h"
-#include "../include/Paciente.h"
-#include "../include/Setor.h"
+#include "GerenciadorFluxo.h"
+#include "Atendimento.h"
+#include "FilaAtendimento.h"
+#include "Paciente.h"
+#include "Setor.h"
 
 #include <algorithm>
 #include <cctype>
