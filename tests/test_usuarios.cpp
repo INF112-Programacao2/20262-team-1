@@ -9,6 +9,7 @@
 #include "../include/Administrador.h"
 #include "../include/Atendente.h"
 #include "../include/Atendimento.h"
+#include "../include/CadastroUsuarios.h"
 #include "../include/ControleAcesso.h"
 #include "../include/Especialidade.h"
 #include "../include/FilaAtendimento.h"
@@ -239,6 +240,41 @@ int main() {
     assert(filaSim.estaVazia());                   // atendente pode
     assert(a4->getStatus() == StatusAtendimento::EM_ATENDIMENTO);
     std::cout << "  [OK] So atendente chama o proximo quando o ControleAcesso e passado.\n";
+
+    // 10. Cadastro de usuarios (cpf nao pode repetir)
+    std::cout << "\n[10] Cadastro de usuarios:\n";
+    CadastroUsuarios cadastro;
+    cadastro.cadastrar(new Paciente(40, "Lia", "999.000.000-01", 25));
+    cadastro.cadastrar(new Atendente(41, "Teo", "999.000.000-02", 33, "M10"));
+    assert(cadastro.getQuantidade() == 2);
+    assert(cadastro.buscarPorCpf("999.000.000-02") != nullptr);
+    assert(cadastro.buscarPorId(40)->getNome() == "Lia");
+    assert(cadastro.buscarPorCpf("000") == nullptr);
+    assert(cadastro.buscarPorId(99) == nullptr);
+
+    lancou = false;
+    try { cadastro.cadastrar(new Paciente(42, "Outra", "999.000.000-01", 30)); }
+    catch (const std::invalid_argument&) { lancou = true; }
+    assert(lancou);                                // cpf repetido
+    assert(cadastro.getQuantidade() == 2);
+
+    lancou = false;
+    try { cadastro.cadastrar(nullptr); } catch (const std::invalid_argument&) { lancou = true; }
+    assert(lancou);                                // nulo
+
+    lancou = false;
+    try { cadastro.cadastrar(new Paciente(43, "Zeca", "999.000.000-03", 20), &atendente, &acesso); }
+    catch (const AcessoNegadoException&) { lancou = true; }
+    assert(lancou);                                // atendente nao cadastra
+    assert(cadastro.getQuantidade() == 2);
+
+    cadastro.cadastrar(new Paciente(43, "Zeca", "999.000.000-03", 20), &admin, &acesso);
+    assert(cadastro.getQuantidade() == 3);         // administrador cadastra
+    assert(cadastro.remover(43));
+    assert(!cadastro.remover(43));
+    assert(cadastro.getQuantidade() == 2);
+    cadastro.listar();
+    std::cout << "  [OK] Cadastro sem cpf repetido e com permissao do administrador.\n";
 
     delete a1;
     delete a2;
