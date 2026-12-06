@@ -30,7 +30,37 @@ Para compilar e executar o projeto, é necessário ter instalado:
 
 Em distribuições Ubuntu/Debian, as dependências podem ser instaladas com:
 
-```bash
+bash
 sudo apt update
 sudo apt install g++ make libsqlite3-dev sqlite3
-```
+
+
+## Estrutura de pastas
+
+~~~text
+include/            cabecalhos (.h), uma subpasta por modulo
+  usuarios/         Usuario, Funcionario, ProfissionalSaude, Atendente, Administrador,
+                    Acompanhante, ControleAcesso, CadastroUsuarios, AcessoNegadoException
+  atendimento/      Paciente, Atendimento, Procedimento, ReceitaMedica, ItemReceita,
+                    Medicamento, Prioridade, StatusAtendimento
+  hospital/         Hospital, Setor, Leito, Especialidade, RecursoHospitalar,
+                    Equipamento, Material, StatusLeito, StatusEquipamento
+  fluxo/            FilaAtendimento, GerenciadorFluxo, ServicoNotificacao,
+                    SimuladorHospitalar, ProcessadorLote, Relatorio, RegistroAuditoria
+  banco/            Repositorio
+src/                implementacoes (.cpp), mesmas subpastas, mais o main.cpp
+tests/              testes (test_*.cpp)
+frontend/           interface web
+backend/            documentacao da API
+~~~
+
+## Compilar e executar
+
+~~~bash
+make                       # compila e gera bin/programa
+make run                   # compila e executa o programa
+make test-test_usuarios    # compila e roda um teste (troque pelo nome do arquivo em tests/)
+make clean                 # apaga as pastas build/ e bin/
+~~~
+
+Depois de baixar uma versao que moveu arquivos de pasta, rode `make clean` antes do `make`.
