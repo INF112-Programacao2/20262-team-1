@@ -26,7 +26,12 @@ public:
     void visualizarDados() const override;
 
     // Entra na equipe do atendimento e coloca ele em andamento
-    void realizarAtendimento(Atendimento* atendimento);
+    // Retorna false se o atendimento for nulo ou ja estiver finalizado
+    bool realizarAtendimento(Atendimento* atendimento);
+
+    // Finaliza o atendimento, so quem faz parte da equipe pode finalizar
+    // Retorna false se for nulo, se ele nao for da equipe ou se ainda tiver pendencias
+    bool finalizarAtendimento(Atendimento* atendimento);
 
     std::string getRegistro() const;
     bool temEspecialidade() const;
