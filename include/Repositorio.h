@@ -89,12 +89,12 @@ public:
     bool removerPaciente(int id);
 
     int cadastrarAcompanhante(const std::string& nome, const std::string& cpf,
-        const std::string& dataNascimento, const std::string& telefone,
+        const std::string& dataNascimento, int idade, const std::string& telefone,
         const std::string& email, const std::string& login,
         const std::string& senhaHash, bool ativo, const std::string& parentesco,
         std::optional<int> pacienteId, bool autorizado);
     bool atualizarAcompanhante(int id, const std::string& nome,
-        const std::string& cpf, const std::string& dataNascimento,
+        const std::string& cpf, const std::string& dataNascimento, int idade,
         const std::string& telefone, const std::string& email,
         const std::string& login, const std::string& senhaHash, bool ativo,
         const std::string& parentesco, std::optional<int> pacienteId, bool autorizado);

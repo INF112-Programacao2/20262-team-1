@@ -5,10 +5,79 @@
 #include <vector>
 #include <string>
 #include <ctime>
+#include <cstdio>
+#include <stdexcept>
 
 using namespace std;
 
+bool testarMigracaoAcompanhante() {
+    const string caminho = "hospital_migracao_" + to_string(time(nullptr)) +
+                           "_" + to_string(clock()) + ".db";
+    sqlite3* banco = nullptr;
+    if (sqlite3_open(caminho.c_str(), &banco) != SQLITE_OK) {
+        if (banco != nullptr) sqlite3_close(banco);
+        remove(caminho.c_str());
+        return false;
+    }
+
+    const char* schemaAntigo = R"(
+        CREATE TABLE Acompanhante (
+            id INTEGER PRIMARY KEY,
+            nome TEXT NOT NULL,
+            cpf TEXT UNIQUE NOT NULL,
+            dataNascimento TEXT,
+            telefone TEXT,
+            email TEXT,
+            login TEXT,
+            senhaHash TEXT,
+            ativo INTEGER NOT NULL DEFAULT 1,
+            parentesco TEXT,
+            paciente_id INTEGER,
+            autorizado INTEGER NOT NULL DEFAULT 0
+        );
+        INSERT INTO Acompanhante (nome, cpf) VALUES ('Legado', 'LEGADO');
+    )";
+    const int resultado = sqlite3_exec(banco, schemaAntigo, nullptr, nullptr, nullptr);
+    sqlite3_close(banco);
+    if (resultado != SQLITE_OK) {
+        remove(caminho.c_str());
+        return false;
+    }
+
+    bool migrado = false;
+    try {
+        Repositorio repo(caminho);
+        const auto idadeAntiga = repo.consultar(
+            "SELECT idade FROM Acompanhante WHERE cpf='LEGADO'");
+        migrado = idadeAntiga && idadeAntiga->size() == 1 &&
+                  idadeAntiga->front().size() == 1 &&
+                  !idadeAntiga->front().front() &&
+                  repo.atualizarAcompanhante(
+                      1, "Legado", "LEGADO", "1990-01-01", 36, "", "", "",
+                      "", true, "", std::nullopt, false);
+        const auto idadeAtualizada = repo.consultar(
+            "SELECT idade FROM Acompanhante WHERE cpf='LEGADO'");
+        migrado = migrado && idadeAtualizada &&
+                  idadeAtualizada->size() == 1 &&
+                  idadeAtualizada->front().front() == optional<string>("36");
+    } catch (const exception&) {
+        migrado = false;
+    }
+
+    remove(caminho.c_str());
+    return migrado;
+}
+
 int testarRepositorio() {
+    bool lancouErroDeConexao = false;
+    try {
+        Repositorio repo("diretorio_inexistente_" + to_string(time(nullptr)) +
+                         "/hospital.db");
+    } catch (const runtime_error&) {
+        lancouErroDeConexao = true;
+    }
+    if (!lancouErroDeConexao || !testarMigracaoAcompanhante()) return 1;
+
     Repositorio repo("hospital_teste.db");
 
     cout << "===== TESTE DO REPOSITORIO =====\n";
@@ -217,6 +286,7 @@ int testarRepositorio() {
         "Ana Silva",
         "ACP" + identificador,
         "2002-01-10",
+        24,
         "(31) 96666-5555",
         "ana@email.com",
         "ana" + identificador,
@@ -228,6 +298,35 @@ int testarRepositorio() {
     );
 
     cout << "Acompanhante: " << acompanhanteId << endl;
+    auto idadeAcompanhante = repo.consultar(
+        "SELECT idade FROM Acompanhante WHERE id=?", {acompanhanteId});
+    if (!idadeAcompanhante || idadeAcompanhante->size() != 1 ||
+        idadeAcompanhante->front().front() != optional<string>("24")) {
+        return 1;
+    }
+
+    if (!repo.atualizarAcompanhante(
+            acompanhanteId, "Ana Silva", "ACP" + identificador,
+            "2002-01-10", 25, "(31) 96666-5555", "ana@email.com",
+            "ana" + identificador, "senha_hash", true, "Filha", pacienteId,
+            true)) {
+        return 1;
+    }
+    idadeAcompanhante = repo.consultar(
+        "SELECT idade FROM Acompanhante WHERE id=?", {acompanhanteId});
+    if (!idadeAcompanhante || idadeAcompanhante->size() != 1 ||
+        idadeAcompanhante->front().front() != optional<string>("25")) {
+        return 1;
+    }
+    {
+        Repositorio repoReaberto("hospital_teste.db");
+        idadeAcompanhante = repoReaberto.consultar(
+            "SELECT idade FROM Acompanhante WHERE id=?", {acompanhanteId});
+        if (!idadeAcompanhante || idadeAcompanhante->size() != 1 ||
+            idadeAcompanhante->front().front() != optional<string>("25")) {
+            return 1;
+        }
+    }
 
     // 10. Leito
     cout << "\n--- Leito ---\n";

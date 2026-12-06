@@ -1,15 +1,18 @@
 #include "../include/Repositorio.h"
+#include <algorithm>
 #include <iostream>
+#include <stdexcept>
 #include <utility>
 
 Repositorio::Repositorio(const std::string& caminho) {
     m_conexao= nullptr;
     m_caminhoArquivoBD = caminho;
 
-    if (conectar()) {
-        if (!criarTabelas()) {
-            std::cerr << "Erro ao criar as tabelas do banco.\n";
-        }
+    conectar();
+    if (!criarTabelas()) {
+        const std::string erro = sqlite3_errmsg(m_conexao);
+        desconectar();
+        throw std::runtime_error("Erro ao criar as tabelas do banco: " + erro);
     }
 }
 
@@ -24,12 +27,16 @@ bool Repositorio::conectar() {
     );
 
     if (resultado != SQLITE_OK) {
-        std::cerr << "Erro ao conectar ao banco\n";
+        const std::string erro = m_conexao != nullptr
+            ? sqlite3_errmsg(m_conexao)
+            : sqlite3_errstr(resultado);
         desconectar();
-        return false;
+        throw std::runtime_error("Erro ao conectar ao banco: " + erro);
     }
     if (!executarSQL("PRAGMA foreign_keys = ON;")) {
-        return false;
+        const std::string erro = sqlite3_errmsg(m_conexao);
+        desconectar();
+        throw std::runtime_error("Erro ao configurar o banco: " + erro);
     }
     
 
@@ -188,6 +195,7 @@ bool Repositorio::criarTabelas() {
                 nome TEXT NOT NULL,
                 cpf TEXT UNIQUE NOT NULL,
                 dataNascimento TEXT,
+                idade INTEGER,
                 telefone TEXT,
                 email TEXT,
                 login TEXT,
@@ -482,6 +490,22 @@ bool Repositorio::criarTabelas() {
         }
     }
 
+    auto colunasAcompanhante = consultar("PRAGMA table_info(Acompanhante)");
+    if (!colunasAcompanhante) {
+        return false;
+    }
+
+    const bool temIdade = std::any_of(
+        colunasAcompanhante->begin(), colunasAcompanhante->end(),
+        [](const LinhaConsulta& coluna) {
+            return coluna.size() > 1 && coluna[1] &&
+                   *coluna[1] == "idade";
+        });
+    if (!temIdade && !executarSQL(
+            "ALTER TABLE Acompanhante ADD COLUMN idade INTEGER")) {
+        return false;
+    }
+
     return true;
 }
 
@@ -589,23 +613,23 @@ bool Repositorio::removerPaciente(int id) {
 
 int Repositorio::cadastrarAcompanhante(const std::string& nome,
     const std::string& cpf, const std::string& dataNascimento,
-    const std::string& telefone, const std::string& email,
+    int idade, const std::string& telefone, const std::string& email,
     const std::string& login, const std::string& senhaHash,
     bool ativo, const std::string& parentesco,
     std::optional<int> pacienteId, bool autorizado) {
     Parametro paciente = pacienteId ? Parametro(*pacienteId) : Parametro(nullptr);
-    return executarInsert("INSERT INTO Acompanhante (nome,cpf,dataNascimento,telefone,email,login,senhaHash,ativo,parentesco,paciente_id,autorizado) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
-        {nome, cpf, dataNascimento, telefone, email, login, senhaHash, ativo, parentesco, paciente, autorizado});
+    return executarInsert("INSERT INTO Acompanhante (nome,cpf,dataNascimento,idade,telefone,email,login,senhaHash,ativo,parentesco,paciente_id,autorizado) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+        {nome, cpf, dataNascimento, idade, telefone, email, login, senhaHash, ativo, parentesco, paciente, autorizado});
 }
 
 bool Repositorio::atualizarAcompanhante(int id, const std::string& nome,
-    const std::string& cpf, const std::string& dataNascimento,
+    const std::string& cpf, const std::string& dataNascimento, int idade,
     const std::string& telefone, const std::string& email,
     const std::string& login, const std::string& senhaHash, bool ativo,
     const std::string& parentesco, std::optional<int> pacienteId, bool autorizado) {
     Parametro paciente = pacienteId ? Parametro(*pacienteId) : Parametro(nullptr);
-    return executarComando("UPDATE Acompanhante SET nome=?,cpf=?,dataNascimento=?,telefone=?,email=?,login=?,senhaHash=?,ativo=?,parentesco=?,paciente_id=?,autorizado=? WHERE id=?",
-        {nome, cpf, dataNascimento, telefone, email, login, senhaHash, ativo, parentesco, paciente, autorizado, id});
+    return executarComando("UPDATE Acompanhante SET nome=?,cpf=?,dataNascimento=?,idade=?,telefone=?,email=?,login=?,senhaHash=?,ativo=?,parentesco=?,paciente_id=?,autorizado=? WHERE id=?",
+        {nome, cpf, dataNascimento, idade, telefone, email, login, senhaHash, ativo, parentesco, paciente, autorizado, id});
 }
 
 bool Repositorio::removerAcompanhante(int id) {
