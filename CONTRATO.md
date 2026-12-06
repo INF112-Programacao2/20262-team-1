@@ -10,8 +10,8 @@ O objetivo é manter o código organizado, facilitar o trabalho em paralelo e ga
 
 O projeto seguirá a seguinte estrutura:
 
-- `include/`: arquivos de cabeçalho (`.h`), contendo declarações de classes, atributos e métodos.
-- `src/`: arquivos de implementação (`.cpp`), contendo a implementação dos métodos e a lógica do sistema.
+- `include/`: arquivos de cabeçalho (`.h`), contendo declarações de classes, atributos e métodos. Ficam em subpastas, uma por módulo.
+- `src/`: arquivos de implementação (`.cpp`), contendo a implementação dos métodos e a lógica do sistema. Segue as mesmas subpastas de `include/`; só o `main.cpp` fica solto.
 - `tests/`: arquivos destinados aos testes das funcionalidades.
 - `.gitignore`: define arquivos e pastas que não devem ser rastreados pelo Git.
 - `README.md`: apresenta o projeto, seus objetivos e instruções de execução.
@@ -19,6 +19,24 @@ O projeto seguirá a seguinte estrutura:
 - `CONTRATO.md`: registra os acordos de desenvolvimento do grupo.
 
 Arquivos novos devem ser colocados no diretório adequado, mantendo a estrutura consistente.
+
+### 2.1 Módulos
+
+Dentro de `include/` e `src/` existe uma subpasta por módulo. O `.h` e o `.cpp` de uma classe ficam na subpasta com o mesmo nome:
+
+| Módulo | Classes |
+|---|---|
+| `usuarios` | Usuario, Funcionario, ProfissionalSaude, Atendente, Administrador, Acompanhante, ControleAcesso, CadastroUsuarios, AcessoNegadoException |
+| `atendimento` | Paciente, Atendimento, Procedimento, ReceitaMedica, ItemReceita, Medicamento, Prioridade, StatusAtendimento |
+| `hospital` | Hospital, Setor, Leito, Especialidade, RecursoHospitalar, Equipamento, Material, StatusLeito, StatusEquipamento |
+| `fluxo` | FilaAtendimento, GerenciadorFluxo, ServicoNotificacao, SimuladorHospitalar, ProcessadorLote, Relatorio, RegistroAuditoria |
+| `banco` | Repositorio |
+
+Regras:
+
+- Os includes são sempre escritos só com o nome do arquivo, sem caminho: `#include "Paciente.h"`. O Makefile já procura em todas as subpastas de `include/`.
+- Os testes continuam todos soltos em `tests/`.
+- Classe nova: criar o `.h` e o `.cpp` na subpasta do módulo dela. Se for um módulo novo, é só criar a subpasta em `include/` e em `src/`; o Makefile não precisa mudar.
 
 ## 3. Padrões de programação
 

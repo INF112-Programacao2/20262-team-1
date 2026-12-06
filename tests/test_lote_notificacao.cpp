@@ -3,13 +3,13 @@
 #include <cassert>
 #include <cstdio>
 
-#include "../include/FilaAtendimento.h"
-#include "../include/ProcessadorLote.h"
-#include "../include/ServicoNotificacao.h"
-#include "../include/Paciente.h"
-#include "../include/Atendimento.h"
-#include "../include/Setor.h"
-#include "../include/Leito.h"
+#include "FilaAtendimento.h"
+#include "ProcessadorLote.h"
+#include "ServicoNotificacao.h"
+#include "Paciente.h"
+#include "Atendimento.h"
+#include "Setor.h"
+#include "Leito.h"
 
 void testarImportacaoValidaEFila() {
     std::cout << "\n[1/3] Testando importacao CSV, trava de prioridade e ordenacao na fila...\n";

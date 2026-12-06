@@ -1,7 +1,7 @@
-#include "../include/Relatorio.h"
-#include "../include/Setor.h"
-#include "../include/FilaAtendimento.h"
-#include "../include/GerenciadorFluxo.h"
+#include "Relatorio.h"
+#include "Setor.h"
+#include "FilaAtendimento.h"
+#include "GerenciadorFluxo.h"
 #include <fstream>
 #include <sstream>
 #include <iomanip>

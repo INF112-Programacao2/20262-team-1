@@ -1,4 +1,4 @@
-#include "../include/Material.h"
+#include "Material.h"
 Material::Material(int id, std::string nome, const std::string descricao, std::string unidadeMedida, double quantidade) : RecursoHospitalar(id, nome, descricao){
     m_unidadeMedida=unidadeMedida;
     m_quantidade = quantidade > 0 ? quantidade : 0.0;

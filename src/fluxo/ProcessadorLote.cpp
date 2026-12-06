@@ -1,8 +1,8 @@
-#include "../include/ProcessadorLote.h"
-#include "../include/Paciente.h"
-#include "../include/Atendimento.h"
-#include "../include/FilaAtendimento.h"
-#include "../include/Prioridade.h"
+#include "ProcessadorLote.h"
+#include "Paciente.h"
+#include "Atendimento.h"
+#include "FilaAtendimento.h"
+#include "Prioridade.h"
 
 #include <algorithm>
 #include <cctype>

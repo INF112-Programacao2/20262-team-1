@@ -1,8 +1,8 @@
-#include "../include/ServicoNotificacao.h"
-#include "../include/Atendimento.h"
-#include "../include/Setor.h"
-#include "../include/Usuario.h"
-#include "../include/Paciente.h"
+#include "ServicoNotificacao.h"
+#include "Atendimento.h"
+#include "Setor.h"
+#include "Usuario.h"
+#include "Paciente.h"
 
 ServicoNotificacao::ServicoNotificacao() {}
 

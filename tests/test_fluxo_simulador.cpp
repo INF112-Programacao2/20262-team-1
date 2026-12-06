@@ -4,16 +4,16 @@
 #include <cassert>
 #include <cstdio>
 
-#include "../include/Setor.h"
-#include "../include/Leito.h"
-#include "../include/Paciente.h"
-#include "../include/Atendimento.h"
-#include "../include/FilaAtendimento.h"
-#include "../include/GerenciadorFluxo.h"
-#include "../include/ServicoNotificacao.h"
-#include "../include/RegistroAuditoria.h"
-#include "../include/Relatorio.h"
-#include "../include/SimuladorHospitalar.h"
+#include "Setor.h"
+#include "Leito.h"
+#include "Paciente.h"
+#include "Atendimento.h"
+#include "FilaAtendimento.h"
+#include "GerenciadorFluxo.h"
+#include "ServicoNotificacao.h"
+#include "RegistroAuditoria.h"
+#include "Relatorio.h"
+#include "SimuladorHospitalar.h"
 
 int main() {
     std::cout << "=================================================================\n";

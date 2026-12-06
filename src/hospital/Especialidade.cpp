@@ -1,4 +1,4 @@
-#include "../include/Especialidade.h"
+#include "Especialidade.h"
 #include <string>
 
 Especialidade::Especialidade(int id, std::string nome, std::string descricao){

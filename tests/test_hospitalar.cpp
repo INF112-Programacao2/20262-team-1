@@ -1,12 +1,12 @@
 #include <cassert>
 #include <iostream>
 
-#include "../include/Especialidade.h"
-#include "../include/Hospital.h"
-#include "../include/Leito.h"
-#include "../include/Material.h"
-#include "../include/RecursoHospitalar.h"
-#include "../include/Setor.h"
+#include "Especialidade.h"
+#include "Hospital.h"
+#include "Leito.h"
+#include "Material.h"
+#include "RecursoHospitalar.h"
+#include "Setor.h"
 
 void mostrarResultado(const char* funcao, const char* entrada,
                       const char* esperado, const char* real, bool passou) {

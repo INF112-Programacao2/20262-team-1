@@ -1,5 +1,5 @@
-#include "../include/StatusEquipamento.h"
-#include "../include/Equipamento.h"
+#include "StatusEquipamento.h"
+#include "Equipamento.h"
 
 Equipamento::Equipamento(int id, std::string nome, std::string descricao) : RecursoHospitalar(id, nome, descricao){
     m_status=StatusEquipamento::DISPONIVEL;

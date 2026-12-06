@@ -1,7 +1,7 @@
 #include <iostream>
 #include <iomanip>
-#include "../include/Atendimento.hpp"
-#include "../include/FilaAtendimento.hpp"
+#include "Atendimento.hpp"
+#include "FilaAtendimento.hpp"
 
 int main() {
     std::cout << std::fixed << std::setprecision(1);
