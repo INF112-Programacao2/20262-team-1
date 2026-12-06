@@ -8,6 +8,7 @@
 #include "../include/ServicoNotificacao.h"
 #include "../include/RegistroAuditoria.h"
 #include "../include/Relatorio.h"
+#include "../include/ControleAcesso.h"
 
 #include <iostream>
 #include <sstream>
@@ -284,7 +285,14 @@ void SimuladorHospitalar::resetarSimulacao() {
 }
 
     // Adicionar metodo para simulação hospitalar quando clicar em chamar proximo
-std::string SimuladorHospitalar::simularProximoAtendimento(const std::vector<Setor*>& setores) {
+std::string SimuladorHospitalar::simularProximoAtendimento(const std::vector<Setor*>& setores,
+                                                           Usuario* operador,
+                                                           ControleAcesso* acesso) {
+    // Confere a permissao antes de mexer em qualquer coisa da fila
+    if (acesso != nullptr) {
+        acesso->exigirPermissao(acesso->podeGerenciarFila(operador), "chamar o proximo da fila");
+    }
+
     // verifica se a fila esta conectada e se ha alguem aguardando
     if (m_fila == nullptr || m_fila->estaVazia()) {
         std::string msg = "Fila vazia: nenhum paciente aguardando atendimento.";
