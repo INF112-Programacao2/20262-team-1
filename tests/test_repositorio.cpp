@@ -42,11 +42,18 @@ int testarRepositorio() {
     int setorId = repo.cadastrarSetor(
         "Cardiologia",
         "Setor de atendimento cardiologico",
+        NivelComplexidade::MEDIA,
         20,
         hospitalId
     );
 
     cout << "Setor: " << setorId << endl;
+    if (setorId == -1) return 1;
+    if (!repo.atualizarSetor(
+            setorId, "Cardiologia", "Setor de atendimento cardiologico",
+            NivelComplexidade::ALTA, 22, hospitalId)) {
+        return 1;
+    }
 
     // 4. Relacionamento entre setor e especialidade
     cout << "\n--- Setor e especialidade ---\n";
@@ -105,6 +112,7 @@ int testarRepositorio() {
         "Maria Oliveira",
         "MED" + identificador,
         "1985-03-20",
+        41,
         "(31) 98888-7777",
         "maria@email.com",
         "maria" + identificador,
@@ -112,10 +120,12 @@ int testarRepositorio() {
         true,
         "Manha",
         "CRM-" + identificador,
-        especialidadeId
+        especialidadeId,
+        setorId
     );
 
     cout << "Medico: " << medicoId << endl;
+    if (medicoId == -1) return 1;
 
     // 8. Enfermeiro completo
     cout << "\n--- Enfermeiro ---\n";
@@ -124,6 +134,7 @@ int testarRepositorio() {
         "Carlos Souza",
         "ENF" + identificador,
         "1990-07-10",
+        36,
         "(31) 97777-6666",
         "carlos@email.com",
         "carlos" + identificador,
@@ -131,10 +142,73 @@ int testarRepositorio() {
         true,
         "Tarde",
         "COREN-" + identificador,
-        especialidadeId
+        especialidadeId,
+        setorId
     );
 
     cout << "Enfermeiro: " << enfermeiroId << endl;
+    if (enfermeiroId == -1) return 1;
+    if (!repo.atualizarProfissionalSaude(
+            medicoId, "Maria Oliveira", "MED" + identificador,
+            "1985-03-20", 41, "(31) 98888-7777", "maria@email.com",
+            "maria" + identificador, "senha_hash", true, "Manha",
+            "CRM-" + identificador, especialidadeId, setorId)) {
+        return 1;
+    }
+
+    // 8. Atendente e administrador
+    int atendenteId = repo.cadastrarAtendente(
+        "Paula Santos", "ATD" + identificador, "1995-08-12", 31,
+        "(31) 95555-4444", "paula@email.com", "paula" + identificador,
+        "senha_hash", true, "Noite", setorId
+    );
+    int administradorId = repo.cadastrarAdministrador(
+        "Pedro Lima", "ADM" + identificador, "1988-06-02", 38,
+        "(31) 94444-3333", "pedro@email.com", "pedro" + identificador,
+        "senha_hash", true, "Integral", std::nullopt
+    );
+    if (atendenteId == -1 || administradorId == -1) return 1;
+    auto dadosMedico = repo.consultar(
+        "SELECT idade,setor_id FROM ProfissionalSaude WHERE id=?",
+        {medicoId}
+    );
+    if (!dadosMedico || dadosMedico->size() != 1 ||
+        dadosMedico->at(0).size() != 2 ||
+        dadosMedico->at(0).at(0) != std::optional<std::string>("41") ||
+        dadosMedico->at(0).at(1) != std::optional<std::string>(
+            std::to_string(setorId))) {
+        return 1;
+    }
+
+    auto setorAdministrador = repo.consultar(
+        "SELECT setor_id FROM Administrador WHERE id=?",
+        {administradorId}
+    );
+    if (!setorAdministrador || setorAdministrador->size() != 1 ||
+        setorAdministrador->at(0).at(0).has_value()) {
+        return 1;
+    }
+
+    auto resultadoVazio = repo.consultar(
+        "SELECT id FROM Paciente WHERE id=?",
+        {-1}
+    );
+    if (!resultadoVazio || !resultadoVazio->empty()) return 1;
+
+    auto setores = repo.consultar("SELECT id,complexidade FROM Setor");
+    if (!setores || setores->empty()) return 1;
+
+    if (!repo.atualizarAtendente(
+            atendenteId, "Paula Santos", "ATD" + identificador,
+            "1995-08-12", 31, "(31) 95555-4444", "paula@email.com",
+            "paula" + identificador, "senha_hash", true, "Noite", setorId) ||
+        !repo.atualizarAdministrador(
+            administradorId, "Pedro Lima", "ADM" + identificador,
+            "1988-06-02", 38, "(31) 94444-3333", "pedro@email.com",
+            "pedro" + identificador, "senha_hash", true, "Integral",
+            std::nullopt)) {
+        return 1;
+    }
 
     // 9. Acompanhante
     cout << "\n--- Acompanhante ---\n";
@@ -174,10 +248,17 @@ int testarRepositorio() {
         "Em andamento",
         2,
         30.0,
-        pacienteId
+        pacienteId,
+        setorId
     );
 
     cout << "Atendimento: " << atendimentoId << endl;
+    if (atendimentoId == -1) return 1;
+    if (!repo.atualizarAtendimento(
+            atendimentoId, "2026-11-28", "Em andamento", 2, 30.0,
+            pacienteId, setorId)) {
+        return 1;
+    }
 
     // 12. Relacionar atendimento e profissional
     cout << "\n--- Atendimento e medico ---\n";
@@ -199,10 +280,17 @@ int testarRepositorio() {
         20.0,
         "2026-11-28",
         false,
-        atendimentoId
+        atendimentoId,
+        medicoId
     );
 
     cout << "Procedimento: " << procedimentoId << endl;
+    if (procedimentoId == -1) return 1;
+    if (!repo.atualizarProcedimento(
+            procedimentoId, "Eletrocardiograma", "Exame cardiologico",
+            "Exame", 20.0, "2026-11-28", false, atendimentoId, medicoId)) {
+        return 1;
+    }
 
     // 14. Receita medica
     cout << "\n--- Receita medica ---\n";
@@ -212,10 +300,17 @@ int testarRepositorio() {
         "Receita de teste",
         true,
         pacienteId,
-        medicoId
+        medicoId,
+        atendimentoId
     );
 
     cout << "Receita: " << receitaId << endl;
+    if (receitaId == -1) return 1;
+    if (!repo.atualizarReceitaMedica(
+            receitaId, "2026-11-28", "Receita de teste", true,
+            pacienteId, medicoId, atendimentoId)) {
+        return 1;
+    }
 
     // 15. Medicamento e item da receita
     cout << "\n--- Medicamento ---\n";
@@ -347,6 +442,47 @@ int testarRepositorio() {
     cout << (relacionamento
         ? "Relacionamento encontrado!"
         : "Relacionamento nao encontrado!") << endl;
+
+    const vector<string> tabelas = {
+        "Paciente", "Acompanhante", "Atendente", "Administrador",
+        "ProfissionalSaude", "Especialidade", "Medico", "Enfermeiro",
+        "Hospital", "Setor", "SetorEspecialidade", "Leito", "Atendimento",
+        "AtendimentoProfissional", "Procedimento", "RecursoHospitalar",
+        "Equipamento", "Material", "SetorRecurso", "Medicamento",
+        "ReceitaMedica", "ItemReceita", "FilaAtendimento", "ItemFila"
+    };
+
+    cout << "\n===== DADOS DE TODAS AS TABELAS =====\n";
+    for (const string& tabela : tabelas) {
+        auto definicoesColunas = repo.consultar(
+            "PRAGMA table_info('" + tabela + "')"
+        );
+        if (!definicoesColunas) return 1;
+
+        vector<string> colunas;
+        for (const auto& definicao : *definicoesColunas) {
+            if (definicao.size() < 2 || !definicao[1]) return 1;
+            colunas.push_back(*definicao[1]);
+        }
+
+        auto linhas = repo.consultar("SELECT * FROM \"" + tabela + "\"");
+        if (!linhas) return 1;
+
+        cout << "\n-- " << tabela << " --\n";
+        if (linhas->empty()) {
+            cout << "(sem registros)\n";
+            continue;
+        }
+
+        for (const auto& linha : *linhas) {
+            for (size_t i = 0; i < linha.size(); ++i) {
+                if (i > 0) cout << " | ";
+                cout << colunas.at(i) << "=";
+                cout << (linha[i] ? *linha[i] : "NULL");
+            }
+            cout << '\n';
+        }
+    }
 
     cout << "\n===== FIM DOS TESTES =====\n";
 

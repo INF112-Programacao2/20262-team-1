@@ -3,10 +3,13 @@
 #define REPOSITORIO_H
 
 #include <sqlite3.h>
+#include <cstddef>
 #include <string>
 #include <optional>
 #include <vector>
 #include <variant>
+
+#include "Setor.h"
 
 enum class Entidade {
     Paciente, Acompanhante, Atendente, Administrador, ProfissionalSaude,
@@ -42,11 +45,14 @@ struct FiltrosBusca {
 };
 
 class Repositorio {
+public:
+    using Parametro = std::variant<int, double, std::string, bool, std::nullptr_t>;
+    using LinhaConsulta = std::vector<std::optional<std::string>>;
+    using ResultadoConsulta = std::vector<LinhaConsulta>;
+
 private:
     sqlite3* m_conexao;
     std::string m_caminhoArquivoBD;
-
-    using Parametro = std::variant<int, double, std::string, bool, std::nullptr_t>;
 
     bool conectar();
     void desconectar();
@@ -66,6 +72,10 @@ public:
     ~Repositorio();
 
     bool executarSQL(const std::string& sql);
+    // nullopt indica erro; resultado presente vazio indica consulta sem linhas.
+    std::optional<ResultadoConsulta> consultar(
+        const std::string& sql,
+        const std::vector<Parametro>& parametros = {});
 
     // CRUD com parâmetros explícitos
     int cadastrarPaciente(const std::string& nome, const std::string& cpf,
@@ -91,51 +101,54 @@ public:
     bool removerAcompanhante(int id);
 
     int cadastrarAtendente(const std::string& nome, const std::string& cpf,
-        const std::string& dataNascimento, const std::string& telefone,
+        const std::string& dataNascimento, int idade, const std::string& telefone,
         const std::string& email, const std::string& login,
-        const std::string& senhaHash, bool ativo, const std::string& escala);
+        const std::string& senhaHash, bool ativo, const std::string& escala,
+        std::optional<int> setorId);
     bool atualizarAtendente(int id, const std::string& nome,
-        const std::string& cpf, const std::string& dataNascimento,
+        const std::string& cpf, const std::string& dataNascimento, int idade,
         const std::string& telefone, const std::string& email,
         const std::string& login, const std::string& senhaHash,
-        bool ativo, const std::string& escala);
+        bool ativo, const std::string& escala, std::optional<int> setorId);
     bool removerAtendente(int id);
 
     int cadastrarAdministrador(const std::string& nome, const std::string& cpf,
-        const std::string& dataNascimento, const std::string& telefone,
+        const std::string& dataNascimento, int idade, const std::string& telefone,
         const std::string& email, const std::string& login,
-        const std::string& senhaHash, bool ativo, const std::string& escala);
+        const std::string& senhaHash, bool ativo, const std::string& escala,
+        std::optional<int> setorId);
     bool atualizarAdministrador(int id, const std::string& nome,
-        const std::string& cpf, const std::string& dataNascimento,
+        const std::string& cpf, const std::string& dataNascimento, int idade,
         const std::string& telefone, const std::string& email,
         const std::string& login, const std::string& senhaHash,
-        bool ativo, const std::string& escala);
+        bool ativo, const std::string& escala, std::optional<int> setorId);
     bool removerAdministrador(int id);
 
     int cadastrarProfissionalSaude(const std::string& nome, const std::string& cpf,
-        const std::string& dataNascimento, const std::string& telefone,
+        const std::string& dataNascimento, int idade, const std::string& telefone,
         const std::string& email, const std::string& login,
         const std::string& senhaHash, bool ativo, const std::string& escala,
-        const std::string& registroProfissional, std::optional<int> especialidadeId);
+        const std::string& registroProfissional, std::optional<int> especialidadeId,
+        std::optional<int> setorId);
     bool atualizarProfissionalSaude(int id, const std::string& nome,
-        const std::string& cpf, const std::string& dataNascimento,
+        const std::string& cpf, const std::string& dataNascimento, int idade,
         const std::string& telefone, const std::string& email,
         const std::string& login, const std::string& senhaHash, bool ativo,
         const std::string& escala, const std::string& registroProfissional,
-        std::optional<int> especialidadeId);
+        std::optional<int> especialidadeId, std::optional<int> setorId);
     bool removerProfissionalSaude(int id);
     int cadastrarMedicoCompleto(const std::string& nome, const std::string& cpf,
-        const std::string& dataNascimento, const std::string& telefone,
+        const std::string& dataNascimento, int idade, const std::string& telefone,
         const std::string& email, const std::string& login,
         const std::string& senhaHash, bool ativo, const std::string& escala,
         const std::string& registroProfissional,
-        std::optional<int> especialidadeId);
+        std::optional<int> especialidadeId, std::optional<int> setorId);
     int cadastrarEnfermeiroCompleto(const std::string& nome,
-        const std::string& cpf, const std::string& dataNascimento,
+        const std::string& cpf, const std::string& dataNascimento, int idade,
         const std::string& telefone, const std::string& email,
         const std::string& login, const std::string& senhaHash, bool ativo,
         const std::string& escala, const std::string& registroProfissional,
-        std::optional<int> especialidadeId);
+        std::optional<int> especialidadeId, std::optional<int> setorId);
     bool cadastrarMedico(int profissionalId);
     bool removerMedico(int profissionalId);
     bool cadastrarEnfermeiro(int profissionalId);
@@ -152,9 +165,11 @@ public:
     bool removerHospital(int id);
 
     int cadastrarSetor(const std::string& nome, const std::string& descricao,
-                       int capacidadeMaxima, int hospitalId);
+                       NivelComplexidade complexidade, int capacidadeMaxima,
+                       int hospitalId);
     bool atualizarSetor(int id, const std::string& nome,
-        const std::string& descricao, int capacidadeMaxima, int hospitalId);
+        const std::string& descricao, NivelComplexidade complexidade,
+        int capacidadeMaxima, int hospitalId);
     bool removerSetor(int id);
 
     bool cadastrarSetorEspecialidade(int setorId, int especialidadeId);
@@ -167,10 +182,10 @@ public:
     bool removerLeito(int id);
 
     int cadastrarAtendimento(const std::string& data, const std::string& status,
-        int prioridade, double tempoEstimadoMin, int pacienteId);
+        int prioridade, double tempoEstimadoMin, int pacienteId, int setorId);
     bool atualizarAtendimento(int id, const std::string& data,
         const std::string& status, int prioridade, double tempoEstimadoMin,
-        int pacienteId);
+        int pacienteId, int setorId);
     bool removerAtendimento(int id);
 
     bool cadastrarAtendimentoProfissional(int atendimentoId, int profissionalId);
@@ -178,11 +193,11 @@ public:
 
     int cadastrarProcedimento(const std::string& nome, const std::string& descricao,
         const std::string& tipo, double duracaoMin, const std::string& data,
-        bool executado, int atendimentoId);
+        bool executado, int atendimentoId, std::optional<int> profissionalId);
     bool atualizarProcedimento(int id, const std::string& nome,
         const std::string& descricao, const std::string& tipo,
         double duracaoMin, const std::string& data, bool executado,
-        int atendimentoId);
+        int atendimentoId, std::optional<int> profissionalId);
     bool removerProcedimento(int id);
 
     int cadastrarRecursoHospitalar(const std::string& nome,
@@ -211,10 +226,10 @@ public:
 
     int cadastrarReceitaMedica(const std::string& data,
         const std::string& observacoes, bool emitida, int pacienteId,
-        int medicoId);
+        int medicoId, std::optional<int> atendimentoId);
     bool atualizarReceitaMedica(int id, const std::string& data,
         const std::string& observacoes, bool emitida, int pacienteId,
-        int medicoId);
+        int medicoId, std::optional<int> atendimentoId);
     bool removerReceitaMedica(int id);
 
     int cadastrarItemReceita(const std::string& dosagem, int quantidade,
