@@ -30,10 +30,10 @@ Para compilar e executar o projeto, é necessário ter instalado:
 
 Em distribuições Ubuntu/Debian, as dependências podem ser instaladas com:
 
-bash
+```bash
 sudo apt update
 sudo apt install g++ make libsqlite3-dev sqlite3
-
+```
 
 ## Estrutura de pastas
 
@@ -64,3 +64,22 @@ make clean                 # apaga as pastas build/ e bin/
 ~~~
 
 Depois de baixar uma versao que moveu arquivos de pasta, rode `make clean` antes do `make`.
+
+## Divisão do trabalho
+
+O projeto está organizado em cinco módulos. Cada um tem a sua pasta em `include/<modulo>/` e `src/<modulo>/`, e cada integrante ficou responsável por uma parte.
+
+| Módulo | Conteúdo |
+|---|---|
+| `usuarios` | Usuario, Acompanhante, Funcionario, ProfissionalSaude, Atendente, Administrador, ControleAcesso, CadastroUsuarios, AcessoNegadoException |
+| `atendimento` | Paciente, Atendimento, Procedimento, ReceitaMedica, ItemReceita, Medicamento e enums |
+| `hospital` | Hospital, Setor, Leito, Especialidade, RecursoHospitalar, Equipamento, Material e enums |
+| `fluxo` | FilaAtendimento, GerenciadorFluxo, ServicoNotificacao, SimuladorHospitalar, ProcessadorLote, Relatorio, RegistroAuditoria |
+| `banco` | Repositorio (persistência em SQLite) |
+
+### Quem fez o quê
+
+- **@sckypper (Maria Luísa):** organização geral do projeto e separação em módulos (PR #15), incluindo os ajustes no Makefile e na documentação. Também desenvolveu o módulo `usuarios`: hierarquia de usuários com herança e polimorfismo, validação com exceções, `ControleAcesso` com a `AcessoNegadoException`, `CadastroUsuarios` e a ligação do controle de acesso ao simulador.
+- **@Rafael-mod (Rafael Modesto):** módulo `fluxo`: fila de atendimento por prioridade (`FilaAtendimento`), regras de encaminhamento por gravidade, complexidade do setor e pediatria (`GerenciadorFluxo`), notificações e alertas (`ServicoNotificacao`), geração de relatórios de ocupação (`Relatorio`) e o `SimuladorHospitalar`, com cenários de sobrecarga, interdição de setores e comparação entre cenários.
+- **@claraoliveira14 (Clara Oliveira):** módulo `atendimento`: o `Paciente` e seu histórico, o `Atendimento` com seus status e procedimentos, e as receitas médicas (`ReceitaMedica`, `ItemReceita` e `Medicamento`). Também fez a ligação do paciente com o acompanhante.
+- **@AninhaBea (Ana Moura):** módulos `hospital` e `banco`: estrutura do hospital (setores, leitos, especialidades, recursos, equipamentos e materiais) e persistência dos dados em SQLite com o `Repositorio`. Também desenvolveu o `ProcessadorLote`, que importa pacientes em lote para o modo headless.
