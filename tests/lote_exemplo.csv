@@ -1,0 +1,6 @@
+idPaciente;nome;cpf;idade;prioridade;tempoEstimadoMin;idAtendimento;data
+# Lote da triagem da manhã
+10;Ana Clara Lopes;111.444.777-35;30;2;15.0;501;2026-12-04
+20;Carlos Lima;222.555.888-46;65;9;40.0;502;2026-12-04
+30;Beatriz Reis;333.666.999-57;45;4;25.0;503;2026-12-04
+40;Pedro Santos repetido;708.214.559-30;45;1;10.0;504;2026-12-04

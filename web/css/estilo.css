@@ -1,0 +1,622 @@
+/* ==========================================================================
+   Hospital Universitário (UFV) — interface de gestão de atendimento
+   Verde escuro na estrutura; nas filas e leitos a cor só aparece onde tem
+   significado clínico: as 5 cores da classificação
+   de risco (protocolo de Manchester) e o estado de leitos e equipamentos.
+   ========================================================================== */
+
+:root {
+  --papel: #F3F6F5;
+  --superficie: #FFFFFF;
+  --superficie-2: #E8EFEC;
+  --tinta: #12291F;
+  --tinta-2: #4A6158;
+  --tinta-3: #7A8F87;
+  --linha: #D3E0DB;
+  --linha-forte: #B5C8C1;
+  --acao: #0F5C45;
+  --acao-escura: #0A4433;
+  --acao-clara: #DCEDE6;
+  --trilho: #0A2620;
+  --trilho-2: #14382F;
+  --perigo: #B42332;
+  --perigo-claro: #FBE9EA;
+
+  /* Classificação de risco (1 = não urgente ... 5 = emergência) */
+  --risco-5: #C62E3A;
+  --risco-4: #E2762A;
+  --risco-3: #E5B53A;
+  --risco-2: #3A9558;
+  --risco-1: #2E6DB3;
+
+  --livre: #3A9558;
+  --ocupado: #2E6DB3;
+  --bloqueado: #8A9BA1;
+
+  --fonte: "Atkinson Hyperlegible", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --raio-p: 6px;
+  --raio: 10px;
+  --sombra-dialogo: 0 24px 60px rgba(10, 38, 32, .28);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { font-size: 16px; }
+
+body {
+  margin: 0;
+  font-family: var(--fonte);
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--tinta);
+  background: var(--papel);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 { margin: 0; line-height: 1.2; font-weight: 700; }
+p { margin: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+
+.numero { font-variant-numeric: tabular-nums; }
+.texto-suave { color: var(--tinta-2); }
+.texto-pequeno { font-size: .875rem; }
+
+:focus-visible {
+  outline: 3px solid var(--acao);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ---------------------------------------------------------------- Marca */
+
+.marca { display: flex; align-items: center; gap: .625rem; }
+.marca__simbolo {
+  width: 30px; height: 30px; flex: none;
+  border-radius: 7px;
+  background: var(--acao);
+  position: relative;
+}
+.marca__simbolo::after {
+  content: "";
+  position: absolute; inset: 7px;
+  background: #fff;
+  clip-path: polygon(33% 0, 67% 0, 67% 33%, 100% 33%, 100% 67%, 67% 67%, 67% 100%, 33% 100%, 33% 67%, 0 67%, 0 33%, 33% 33%);
+}
+/* Logo opcional: aparece se existir web/img/logo.png; o fundo branco garante contraste no tema escuro */
+.marca__logo { height: 40px; width: auto; max-width: 120px; object-fit: contain; background: #fff; padding: 4px 6px; border-radius: 6px; flex: none; }
+.marca--com-logo .marca__simbolo { display: none; }
+.marca__nome { font-weight: 700; font-size: 1.0625rem; letter-spacing: -.01em; }
+
+/* ---------------------------------------------------------------- Login */
+
+.login {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+}
+.login__marca {
+  background: var(--trilho);
+  color: #E4F0EB;
+  padding: 3.5rem clamp(2rem, 5vw, 5rem);
+  display: flex; flex-direction: column; gap: 1.75rem;
+}
+.login__marca .marca__nome { color: #fff; }
+.login__titulo {
+  font-size: clamp(2rem, 3.6vw, 3.1rem);
+  line-height: 1.08;
+  letter-spacing: -.025em;
+  color: #fff;
+  max-width: 15ch;
+  margin-top: auto;
+}
+.login__texto { font-size: 1.125rem; color: #B5CDC3; max-width: 36ch; }
+.login__endereco { color: #8FAFA2; font-size: .875rem; }
+
+.escala-risco {
+  list-style: none; margin: .5rem 0 auto; padding: 0;
+  display: grid; grid-template-columns: repeat(5, 1fr);
+  border-radius: var(--raio-p); overflow: hidden;
+  max-width: 34rem;
+}
+.escala-risco .risco {
+  padding: .75rem .625rem .625rem;
+  font-size: .8125rem; font-weight: 700; line-height: 1.2;
+  color: #fff;
+  min-height: 4.25rem;
+  display: flex; align-items: flex-end;
+}
+.risco--5 { background: var(--risco-5); }
+.risco--4 { background: var(--risco-4); }
+.risco--3 { background: var(--risco-3); color: #3B2C05 !important; }
+.risco--2 { background: var(--risco-2); }
+.risco--1 { background: var(--risco-1); }
+
+.login__acesso {
+  padding: 3.5rem clamp(1.5rem, 4vw, 4rem);
+  display: flex; flex-direction: column; gap: .5rem;
+  overflow-y: auto; max-height: 100vh;
+}
+.login__acesso { justify-content: center; }
+.login__form { display: flex; flex-direction: column; gap: 1rem; width: 100%; max-width: 24rem; }
+.login__form h2 { font-size: 1.75rem; }
+.botao--grande { padding: .75rem 1rem; font-size: 1rem; margin-top: .25rem; }
+.trilho__botoes { display: flex; gap: .5rem; }
+.trilho__botoes .botao { flex: 1; padding-left: .5rem; padding-right: .5rem; font-size: .8125rem; }
+.perfis { margin-top: 1.25rem; display: flex; flex-direction: column; gap: 1.5rem; }
+.perfis__grupo h3 {
+  font-size: .9375rem; color: var(--tinta-2); font-weight: 400;
+  padding-bottom: .375rem; border-bottom: 1px solid var(--linha); margin-bottom: .375rem;
+}
+.perfis__lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: .25rem .75rem; }
+.perfil {
+  display: flex; flex-direction: column; align-items: flex-start; gap: .0625rem;
+  width: 100%; text-align: left;
+  padding: .625rem .75rem;
+  border: 0; border-radius: var(--raio-p);
+  background: transparent; cursor: pointer;
+}
+.perfil:hover { background: var(--superficie-2); }
+.perfil strong { font-size: 1rem; }
+.perfil span { font-size: .875rem; color: var(--tinta-2); }
+
+/* ---------------------------------------------------------------- Estrutura */
+
+.app { display: grid; grid-template-columns: 15.5rem minmax(0, 1fr); min-height: 100vh; }
+
+.trilho {
+  background: var(--trilho);
+  color: #D2E3DC;
+  display: flex; flex-direction: column;
+  padding: 1.25rem .75rem 1rem;
+  position: sticky; top: 0; height: 100vh;
+}
+.marca--trilho { padding: 0 .5rem 1.25rem; }
+.marca--trilho .marca__nome { color: #fff; font-size: 1rem; }
+
+.menu { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; overflow-y: auto; }
+.menu__secao {
+  margin: 1rem .625rem .25rem;
+  font-size: .8125rem; color: #7FA294;
+}
+.menu__item {
+  display: flex; align-items: center; gap: .75rem;
+  width: 100%;
+  padding: .5625rem .625rem;
+  border: 0; border-radius: var(--raio-p);
+  background: transparent; color: inherit; text-align: left; cursor: pointer;
+  font-size: .9375rem;
+}
+.menu__item svg { width: 19px; height: 19px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; opacity: .85; }
+.menu__item:hover { background: var(--trilho-2); color: #fff; }
+.menu__item[aria-current="page"] { background: #E2EFE9; color: var(--trilho); font-weight: 700; }
+.menu__item[aria-current="page"] svg { opacity: 1; }
+.menu__contador {
+  margin-left: auto; min-width: 1.5rem; padding: 0 .4rem;
+  border-radius: 999px; background: var(--risco-4); color: #fff;
+  font-size: .75rem; font-weight: 700; text-align: center; line-height: 1.4rem;
+}
+
+.trilho__usuario {
+  margin-top: auto; padding: 1rem .5rem 0;
+  border-top: 1px solid var(--trilho-2);
+  display: flex; flex-direction: column; gap: .75rem;
+}
+.trilho__usuario strong { display: block; color: #fff; font-size: .9375rem; }
+.trilho__usuario span { font-size: .8125rem; color: #8FAFA2; }
+
+.principal { min-width: 0; display: flex; flex-direction: column; }
+.topo {
+  display: flex; align-items: flex-end; gap: 1rem;
+  padding: 1.75rem 2rem 1.25rem;
+}
+.topo__titulo { font-size: 1.75rem; letter-spacing: -.02em; }
+.topo__subtitulo { color: var(--tinta-2); margin-top: .25rem; }
+.topo__acoes { margin-left: auto; display: flex; gap: .5rem; flex-wrap: wrap; justify-content: flex-end; }
+.topo .topo__menu { display: none; }
+
+.conteudo { padding: 0 2rem 3rem; display: flex; flex-direction: column; gap: 1.5rem; outline: none; }
+
+/* ---------------------------------------------------------------- Componentes base */
+
+.botao {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  padding: .5625rem 1rem;
+  border: 1px solid transparent; border-radius: var(--raio-p);
+  background: var(--acao); color: #fff;
+  font-weight: 700; font-size: .9375rem; line-height: 1.2;
+  cursor: pointer; white-space: nowrap;
+}
+.botao:hover { background: var(--acao-escura); }
+.botao:disabled { opacity: .5; cursor: not-allowed; }
+.botao--secundario { background: var(--superficie); color: var(--tinta); border-color: var(--linha-forte); }
+.botao--secundario:hover { background: var(--superficie-2); }
+.botao--perigo { background: var(--superficie); color: var(--perigo); border-color: #E7B8BC; }
+.botao--perigo:hover { background: var(--perigo-claro); }
+.botao--pequeno { padding: .3125rem .625rem; font-size: .8125rem; }
+.botao--fantasma-claro { background: transparent; border-color: var(--trilho-2); color: #D2E3DC; }
+.botao--fantasma-claro:hover { background: var(--trilho-2); }
+.botao svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; }
+
+.botao-icone {
+  display: inline-grid; place-items: center;
+  width: 2.25rem; height: 2.25rem;
+  border: 0; border-radius: var(--raio-p);
+  background: transparent; cursor: pointer; color: var(--tinta-2);
+}
+.botao-icone:hover { background: var(--superficie-2); color: var(--tinta); }
+.botao-icone svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; }
+
+.painel {
+  background: var(--superficie);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+}
+.painel__cabecalho {
+  display: flex; align-items: center; gap: .75rem;
+  padding: 1rem 1.25rem .75rem;
+}
+.painel__cabecalho h2 { font-size: 1.0625rem; }
+.painel__cabecalho .texto-suave { font-size: .875rem; }
+.painel__cabecalho > :last-child:not(:first-child) { margin-left: auto; }
+.painel__corpo { padding: 0 1.25rem 1.25rem; }
+
+.vazio {
+  padding: 1.5rem 1.25rem;
+  color: var(--tinta-2);
+  text-align: center;
+  font-size: .9375rem;
+}
+
+/* Etiquetas de estado */
+.etiqueta {
+  display: inline-flex; align-items: center; gap: .375rem;
+  padding: .125rem .5rem;
+  border-radius: 999px;
+  font-size: .8125rem; font-weight: 700; line-height: 1.5;
+  background: var(--superficie-2); color: var(--tinta-2);
+  white-space: nowrap;
+}
+.etiqueta::before { content: ""; width: .5rem; height: .5rem; border-radius: 50%; background: currentColor; }
+.etiqueta--espera { background: #FFF4DE; color: #8A5A00; }
+.etiqueta--atendimento { background: #E1EEFA; color: #1F5A9A; }
+.etiqueta--finalizado { background: #E3F2E8; color: #276B3E; }
+.etiqueta--cancelado { background: #EEF1F2; color: #66787E; }
+.etiqueta--alerta { background: var(--perigo-claro); color: var(--perigo); }
+
+/* Pastilha de risco: o quadrado de cor + o nome da classificação */
+.risco-tag {
+  display: inline-flex; align-items: center; gap: .4375rem;
+  font-size: .875rem; font-weight: 700; white-space: nowrap;
+}
+.risco-tag::before { content: ""; width: .75rem; height: .75rem; border-radius: 3px; background: var(--cor-risco); }
+[data-risco="5"] { --cor-risco: var(--risco-5); }
+[data-risco="4"] { --cor-risco: var(--risco-4); }
+[data-risco="3"] { --cor-risco: var(--risco-3); }
+[data-risco="2"] { --cor-risco: var(--risco-2); }
+[data-risco="1"] { --cor-risco: var(--risco-1); }
+
+/* Tabelas */
+.tabela-rolagem { overflow-x: auto; }
+.tabela { width: 100%; border-collapse: collapse; font-size: .9375rem; }
+.tabela th {
+  text-align: left; font-weight: 400; color: var(--tinta-2); font-size: .8125rem;
+  padding: .625rem 1.25rem; border-bottom: 1px solid var(--linha);
+  white-space: nowrap;
+}
+.tabela td { padding: .75rem 1.25rem; border-bottom: 1px solid var(--linha); vertical-align: middle; }
+.tabela tr:last-child td { border-bottom: 0; }
+.tabela tbody tr.clicavel { cursor: pointer; }
+.tabela tbody tr.clicavel:hover { background: #F6FAF8; }
+.tabela .direita { text-align: right; }
+.tabela__secundario { display: block; color: var(--tinta-2); font-size: .8125rem; }
+
+/* Formulários */
+.formulario { display: grid; gap: 1rem; }
+.formulario--colunas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.formulario--colunas .inteiro { grid-column: 1 / -1; }
+.campo { display: flex; flex-direction: column; gap: .3125rem; }
+.campo > span { font-size: .875rem; font-weight: 700; }
+.campo small { color: var(--tinta-2); font-size: .8125rem; }
+.campo input, .campo select, .campo textarea {
+  width: 100%;
+  padding: .5625rem .75rem;
+  border: 1px solid var(--linha-forte); border-radius: var(--raio-p);
+  background: var(--superficie);
+}
+.campo textarea { min-height: 5rem; resize: vertical; }
+.campo input:focus, .campo select:focus, .campo textarea:focus { outline: 2px solid var(--acao); outline-offset: 0; border-color: var(--acao); }
+.formulario__acoes { display: flex; justify-content: flex-end; gap: .5rem; padding-top: .25rem; }
+.formulario__erro {
+  padding: .625rem .75rem; border-radius: var(--raio-p);
+  background: var(--perigo-claro); color: var(--perigo); font-size: .9375rem;
+}
+
+/* Seletor de prioridade em forma de escala */
+.escolha-risco { display: grid; grid-template-columns: repeat(5, 1fr); gap: .375rem; border: 0; padding: 0; margin: 0; }
+.escolha-risco legend { font-size: .875rem; font-weight: 700; margin-bottom: .375rem; padding: 0; }
+.escolha-risco label { position: relative; cursor: pointer; }
+.escolha-risco input { position: absolute; opacity: 0; pointer-events: none; }
+.escolha-risco span {
+  display: flex; align-items: flex-end; min-height: 3.5rem;
+  padding: .5rem; border-radius: var(--raio-p);
+  border: 2px solid transparent;
+  font-size: .8125rem; font-weight: 700; line-height: 1.15;
+  background: color-mix(in srgb, var(--cor-risco) 14%, white);
+  color: var(--tinta);
+}
+.escolha-risco span::before { content: ""; position: absolute; top: .5rem; left: .5rem; width: .75rem; height: .75rem; border-radius: 3px; background: var(--cor-risco); }
+.escolha-risco input:checked + span { border-color: var(--cor-risco); background: color-mix(in srgb, var(--cor-risco) 26%, white); }
+.escolha-risco input:focus-visible + span { outline: 3px solid var(--acao); outline-offset: 2px; }
+
+/* ---------------------------------------------------------------- Painel geral */
+
+.indicadores {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: var(--superficie); border: 1px solid var(--linha); border-radius: var(--raio);
+}
+.indicador { padding: 1.125rem 1.25rem; border-left: 1px solid var(--linha); }
+.indicador:first-child { border-left: 0; }
+.indicador__valor { font-size: 2.25rem; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.indicador__valor small { font-size: 1.125rem; color: var(--tinta-3); font-weight: 400; }
+.indicador__rotulo { color: var(--tinta-2); font-size: .9375rem; }
+
+.grade-painel { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(18rem, 1fr); gap: 1.5rem; align-items: start; }
+.coluna { display: flex; flex-direction: column; gap: 1.5rem; min-width: 0; }
+
+/* Ocupação por setor */
+.ocupacao { list-style: none; margin: 0; padding: 0 1.25rem 1.25rem; display: flex; flex-direction: column; gap: .875rem; }
+.ocupacao__linha { display: grid; grid-template-columns: 1fr auto; gap: .25rem .75rem; font-size: .9375rem; }
+.ocupacao__barra { grid-column: 1 / -1; height: .5rem; border-radius: 999px; background: var(--superficie-2); overflow: hidden; }
+.ocupacao__barra span { display: block; height: 100%; border-radius: 999px; background: var(--acao); }
+.ocupacao__linha--alerta .ocupacao__barra span { background: var(--perigo); }
+.ocupacao__linha--alerta strong { color: var(--perigo); }
+
+/* Avisos recentes */
+.alertas { list-style: none; margin: 0; padding: 0 1.25rem 1rem; }
+.alertas li { padding: .625rem 0; border-top: 1px solid var(--linha); font-size: .875rem; color: var(--tinta-2); }
+.alertas li:first-child { border-top: 0; }
+.alertas li strong { color: var(--tinta); display: block; font-size: .875rem; }
+
+/* ---------------------------------------------------------------- Quadro de filas (peça central) */
+
+.quadro { display: grid; grid-template-columns: repeat(auto-fit, minmax(15.5rem, 1fr)); gap: 1rem; }
+.quadro--compacto { grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
+
+.coluna-fila { background: var(--superficie-2); border-radius: var(--raio); padding: .875rem; display: flex; flex-direction: column; gap: .625rem; min-width: 0; }
+.coluna-fila__cabecalho { display: flex; align-items: baseline; gap: .5rem; padding: 0 .125rem; }
+.coluna-fila__cabecalho h3 { font-size: 1rem; }
+.coluna-fila__cabecalho .numero { margin-left: auto; color: var(--tinta-2); font-size: .875rem; }
+.coluna-fila__diagnostico { font-size: .8125rem; color: var(--perigo); padding: 0 .125rem; }
+.coluna-fila__vazia { font-size: .875rem; color: var(--tinta-3); padding: .75rem .125rem; }
+
+.ficha {
+  position: relative;
+  display: grid; grid-template-columns: auto 1fr; gap: .125rem .625rem;
+  padding: .625rem .75rem .625rem 1rem;
+  background: var(--superficie);
+  border-radius: 8px;
+  border: 1px solid var(--linha);
+  text-align: left; width: 100%; cursor: pointer;
+  overflow: hidden;
+}
+.ficha::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--cor-risco); }
+.ficha:hover { border-color: var(--linha-forte); }
+.ficha__posicao { grid-row: span 2; font-size: 1.375rem; font-weight: 700; color: var(--tinta-3); line-height: 1.1; font-variant-numeric: tabular-nums; min-width: 1.5rem; }
+.ficha__nome { font-weight: 700; font-size: .9375rem; line-height: 1.3; }
+.ficha__meta { font-size: .8125rem; color: var(--tinta-2); display: flex; column-gap: .75rem; row-gap: 0; flex-wrap: wrap; }
+.ficha--primeiro { border-color: var(--cor-risco); box-shadow: 0 0 0 1px var(--cor-risco); }
+
+/* ---------------------------------------------------------------- Leitos */
+
+.setor-bloco { padding-bottom: 1.25rem; }
+.setor-bloco__info { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; padding: 0 1.25rem .875rem; font-size: .875rem; color: var(--tinta-2); }
+.leitos { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: .625rem; padding: 0 1.25rem; }
+.leito {
+  display: flex; flex-direction: column; gap: .125rem;
+  padding: .625rem .75rem; min-height: 4.75rem;
+  border-radius: 8px; border: 1px solid var(--linha);
+  border-top: 4px solid var(--cor-leito);
+  background: var(--superficie); text-align: left; cursor: pointer;
+}
+.leito:hover { border-color: var(--linha-forte); border-top-color: var(--cor-leito); }
+.leito__numero { font-weight: 700; font-size: .9375rem; }
+.leito__estado { font-size: .8125rem; color: var(--tinta-2); }
+.leito__paciente { font-size: .875rem; font-weight: 700; color: var(--ocupado); }
+.leito--DISPONIVEL { --cor-leito: var(--livre); }
+.leito--OCUPADO { --cor-leito: var(--ocupado); background: #F3F8FD; }
+.leito--BLOQUEADO { --cor-leito: var(--bloqueado); background: repeating-linear-gradient(135deg, #F4F6F7 0 8px, #ECF0F1 8px 16px); }
+.legenda { display: flex; gap: 1.25rem; flex-wrap: wrap; font-size: .875rem; color: var(--tinta-2); }
+.legenda span { display: inline-flex; align-items: center; gap: .375rem; }
+.legenda i { width: .75rem; height: .75rem; border-radius: 3px; display: inline-block; }
+
+.lista-especialidades { display: flex; flex-wrap: wrap; gap: .375rem; padding: .875rem 1.25rem 0; }
+
+/* ---------------------------------------------------------------- Detalhe de atendimento / paciente */
+
+.ficha-detalhe { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: .875rem 1.5rem; }
+.ficha-detalhe dt { font-size: .8125rem; color: var(--tinta-2); }
+.ficha-detalhe dd { margin: .125rem 0 0; font-weight: 700; }
+
+.secao-detalhe { display: flex; flex-direction: column; gap: .625rem; padding-top: 1.25rem; margin-top: 1.25rem; border-top: 1px solid var(--linha); }
+.secao-detalhe h3 { font-size: 1rem; }
+.secao-detalhe__titulo { display: flex; align-items: center; gap: .5rem; }
+.secao-detalhe__titulo > :last-child:not(:first-child) { margin-left: auto; }
+
+.lista-simples { list-style: none; margin: 0; padding: 0; }
+.lista-simples li { display: flex; align-items: center; gap: .75rem; padding: .5rem 0; border-top: 1px solid var(--linha); font-size: .9375rem; }
+.lista-simples li:first-child { border-top: 0; }
+.lista-simples .acoes-linha { margin-left: auto; display: flex; gap: .375rem; }
+
+.procedimento__estado { font-size: .8125rem; font-weight: 700; }
+.procedimento__estado--feito { color: var(--livre); }
+.procedimento__estado--pendente { color: #8A5A00; }
+
+.acoes-detalhe { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.25rem; }
+
+.receita {
+  border: 1px solid var(--linha); border-radius: var(--raio);
+  padding: 1rem 1.125rem; background: var(--superficie);
+}
+.receita__topo { display: flex; gap: .75rem; align-items: baseline; flex-wrap: wrap; }
+.receita__topo h4 { font-size: 1rem; }
+.receita__itens { list-style: none; margin: .75rem 0 0; padding: 0; }
+.receita__itens li { padding: .5rem 0; border-top: 1px dashed var(--linha); }
+.receita__itens li strong { display: block; }
+.receita__obs { margin-top: .625rem; font-size: .875rem; color: var(--tinta-2); }
+
+.itens-receita { display: flex; flex-direction: column; gap: .625rem; }
+.item-receita { display: grid; grid-template-columns: 2fr 1fr .7fr 2fr auto; gap: .5rem; align-items: end; }
+
+/* ---------------------------------------------------------------- Área do paciente */
+
+.status-paciente {
+  display: grid; grid-template-columns: auto 1fr; gap: 1.5rem;
+  padding: 1.75rem; border-radius: var(--raio);
+  background: var(--superficie); border: 1px solid var(--linha);
+  border-left: 10px solid var(--cor-risco, var(--acao));
+}
+.status-paciente__posicao { text-align: center; padding-right: 1.5rem; border-right: 1px solid var(--linha); min-width: 9rem; }
+.status-paciente__posicao strong { display: block; font-size: 4rem; line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.status-paciente__posicao span { color: var(--tinta-2); font-size: .9375rem; }
+.status-paciente__info { display: flex; flex-direction: column; gap: .75rem; justify-content: center; }
+.status-paciente__info h2 { font-size: 1.5rem; }
+
+/* ---------------------------------------------------------------- Relatórios */
+
+.relatorio-texto {
+  margin: 0; padding: 1.25rem;
+  background: #F7FAF9; border-top: 1px solid var(--linha);
+  border-radius: 0 0 var(--raio) var(--raio);
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: .875rem; line-height: 1.6;
+  white-space: pre-wrap; overflow-x: auto;
+}
+
+.registro { list-style: none; margin: 0; padding: 0; }
+.registro li { display: grid; grid-template-columns: 9.5rem 1fr; gap: 1rem; padding: .75rem 1.25rem; border-top: 1px solid var(--linha); font-size: .9375rem; }
+.registro li:first-child { border-top: 0; }
+.registro time { color: var(--tinta-2); font-size: .875rem; font-variant-numeric: tabular-nums; }
+.registro__regra { display: block; color: var(--tinta-2); font-size: .8125rem; margin-top: .125rem; }
+
+.filtros { display: flex; gap: .375rem; flex-wrap: wrap; }
+.filtro {
+  padding: .375rem .875rem; border-radius: 999px;
+  border: 1px solid var(--linha-forte); background: var(--superficie);
+  font-size: .875rem; cursor: pointer;
+}
+.filtro[aria-pressed="true"] { background: var(--tinta); border-color: var(--tinta); color: #fff; }
+.busca { padding: .5rem .75rem; border: 1px solid var(--linha-forte); border-radius: var(--raio-p); min-width: 16rem; background: var(--superficie); }
+
+/* ---------------------------------------------------------------- Diálogo e avisos */
+
+.dialogo {
+  width: min(44rem, calc(100vw - 2rem));
+  max-height: calc(100vh - 3rem);
+  padding: 0; border: 0; border-radius: 14px;
+  box-shadow: var(--sombra-dialogo);
+  color: var(--tinta);
+}
+.dialogo--largo { width: min(58rem, calc(100vw - 2rem)); }
+.dialogo::backdrop { background: rgba(10, 38, 32, .45); }
+.dialogo[open] { animation: abrir .18s ease-out; }
+.dialogo__cabecalho {
+  display: flex; align-items: center; gap: 1rem;
+  padding: 1.25rem 1.5rem .5rem; margin: 0;
+  position: sticky; top: 0; background: var(--superficie); z-index: 1;
+}
+.dialogo__cabecalho h2 { font-size: 1.25rem; }
+.dialogo__cabecalho button { margin-left: auto; }
+.dialogo__corpo { padding: .5rem 1.5rem 1.5rem; }
+
+@keyframes abrir { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+.avisos { position: fixed; inset: auto 1.25rem 1.25rem auto; margin: 0; padding: 0; border: 0; background: transparent; overflow: visible; display: flex; flex-direction: column; gap: .5rem; z-index: 100; }
+.avisos:empty { display: none; }
+.aviso {
+  min-width: 18rem; max-width: 26rem;
+  padding: .75rem 1rem; border-radius: var(--raio-p);
+  background: var(--tinta); color: #fff; font-size: .9375rem;
+  box-shadow: 0 8px 24px rgba(10, 38, 32, .25);
+  animation: abrir .18s ease-out;
+}
+.aviso--erro { background: var(--perigo); }
+
+/* ---------------------------------------------------------------- Responsivo */
+
+@media (max-width: 1100px) {
+  .grade-painel { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 860px) {
+  .login { grid-template-columns: 1fr; }
+  .login__titulo { margin-top: 1rem; }
+  .login__acesso { max-height: none; }
+  .app { grid-template-columns: 1fr; }
+  .trilho { position: fixed; inset: 0 auto 0 0; width: 16rem; z-index: 50; transform: translateX(-100%); transition: transform .2s; }
+  .app--menu-aberto .trilho { transform: none; box-shadow: var(--sombra-dialogo); }
+  .topo { padding: 1rem; align-items: center; flex-wrap: wrap; }
+  .topo .topo__menu { display: inline-grid; }
+  .topo__acoes { width: 100%; justify-content: flex-start; margin-left: 0; }
+  .conteudo { padding: 0 1rem 2rem; }
+  .indicadores { grid-template-columns: repeat(2, 1fr); }
+  .indicador:nth-child(3) { border-left: 0; }
+  .indicador:nth-child(n+3) { border-top: 1px solid var(--linha); }
+  .formulario--colunas { grid-template-columns: 1fr; }
+  .item-receita { grid-template-columns: 1fr 1fr; }
+  .status-paciente { grid-template-columns: 1fr; }
+  .status-paciente__posicao { border-right: 0; padding-right: 0; border-bottom: 1px solid var(--linha); padding-bottom: 1rem; }
+  .registro li { grid-template-columns: 1fr; gap: .25rem; }
+  .escolha-risco { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+@media print {
+  .trilho, .topo, .avisos, .botao, .acoes-detalhe { display: none !important; }
+  .app { display: block; }
+  body { background: #fff; }
+}
+
+/* ---------------------------------------------------------------- Simulação */
+
+.sim-vazio h2 { font-size: 1.25rem; margin: .5rem 0; }
+.sim-vazio p { max-width: 60ch; }
+.sim-setores { list-style: none; margin: 0; padding: 0 1.25rem 1.25rem; display: flex; flex-direction: column; gap: 1.125rem; }
+.sim-setor { display: flex; flex-direction: column; gap: .5rem; padding-top: 1rem; border-top: 1px solid var(--linha); }
+.sim-setor:first-child { border-top: 0; padding-top: 0; }
+.sim-setor__topo { display: flex; align-items: center; gap: .75rem; }
+.sim-setor__acoes { display: flex; gap: .375rem; flex-wrap: wrap; }
+.sim-leitos { display: flex; flex-wrap: wrap; gap: 4px; }
+.sim-leito { display: inline-block; width: 1.125rem; height: 1.125rem; border-radius: 4px; }
+.sim-leito--LIVRE { background: var(--livre); }
+.sim-leito--REAL { background: var(--ocupado); }
+.sim-leito--SIMULADO { background: repeating-linear-gradient(135deg, #7A5AF8 0 4px, #A38BFA 4px 8px); }
+.sim-fila { list-style: none; margin: 0; padding: 0; }
+.sim-fila li { display: grid; grid-template-columns: auto 1fr auto; gap: .75rem; align-items: center; padding: .625rem 0; border-top: 1px solid var(--linha); }
+.sim-fila li:first-child { border-top: 0; }
+.sim-fila__dir { display: flex; flex-direction: column; align-items: flex-end; gap: .125rem; }
+.sim-lote { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.sim-lote input[type=file] { font-size: .875rem; max-width: 100%; }
+.sim-cenario { display: flex; gap: .5rem; }
+.sim-comparacao { margin-top: .75rem; border-radius: var(--raio-p); border: 1px solid var(--linha); font-size: .8125rem; }
+
+
+/* ---------------------------------------------------------------- Complexidade do setor */
+.setor-bloco__titulo { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.complexidade { display: inline-block; font-size: .75rem; font-weight: 600; padding: .125rem .5rem; border-radius: 999px; white-space: nowrap; }
+.complexidade--BAIXA { background: #E3F1EA; color: #1E6B4A; }
+.complexidade--MEDIA { background: #E9ECF7; color: #33427F; }
+.complexidade--ALTA { background: #F6E4E8; color: #8C2B3C; }
+
+/* ---------------------------------------------------------------- Simulação: chamados e relatório */
+.sim-chamadas { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .5rem; }
+.sim-chamadas li { padding: .55rem .75rem; border: 1px solid var(--linha); border-left: 4px solid var(--cor-risco); border-radius: var(--raio-p); display: flex; flex-direction: column; gap: .2rem; }
+.sim-chamadas__topo { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.sim-relatorio__acoes { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .75rem; }
+
+/* ---------------------------------------------------------------- Entrada sem senha */
+.login__acesso { justify-content: flex-start; }
+.login__acesso h2 { font-size: 1.75rem; }
+.login__busca { max-width: 24rem; margin-top: .75rem; }
