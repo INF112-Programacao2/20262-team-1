@@ -9,6 +9,11 @@ CXXFLAGS := -std=c++17 -Wall -Wextra -MMD -MP
 # Bibliotecas externas
 LDLIBS := -lsqlite3
 
+# No Windows o servidor da interface web usa os sockets do sistema (Winsock)
+ifeq ($(OS),Windows_NT)
+LDLIBS += -lws2_32
+endif
+
 # Diretórios do projeto
 SRC_DIR   := src
 INC_DIR   := include
