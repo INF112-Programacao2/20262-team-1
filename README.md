@@ -38,8 +38,8 @@ Sistema desenvolvido em C++ para gerenciamento do atendimento e do fluxo hospita
 
 ###  Modo Headless
 
-- Processamento em lote de novos pacientes;
-- Geração de relatórios.
+- Processamento em lote de novos pacientes a partir de arquivo `.csv` via linha de comando (`--lote`), sem interface gráfica;
+- Simulação automática de chamadas nas filas (`--chamar`) e exportação de relatórios operacionais e de auditoria em `.txt`.
 
 ---
 
@@ -78,9 +78,16 @@ make run                   # compila e executa o programa
 make test-test_usuarios    # compila e roda um teste (troque pelo nome do arquivo em tests/)
 make clean                 # apaga as pastas build/ e bin/
 ```
+### Executando o Modo Headless (processamento em lote)
 
+Para rodar o sistema sem interface web, passe um arquivo CSV de entrada com `--lote`:
+
+```bash
+./bin/programa --lote tests/lote_exemplo.csv --chamar 2
+```
 > [!TIP]
 > Depois de baixar uma versão que moveu arquivos de pasta, rode `make clean` antes do `make`.
+
 
 ---
 
