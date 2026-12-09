@@ -125,6 +125,10 @@ O projeto está organizado em cinco módulos. Cada um tem a sua pasta em `includ
 |  `banco` | Repositorio (persistência em SQLite) |
 
 ---
+## Diagrama de classes
+[diagrama_de_classes_1.pdf](https://github.com/user-attachments/files/36127200/diagrama_de_classes_1.pdf)
+
+---
 
 ##  Hierarquia de usuários
 
