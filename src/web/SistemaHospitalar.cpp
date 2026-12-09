@@ -478,7 +478,7 @@ Acompanhante* SistemaHospitalar::cadastrarAcompanhante(Usuario* autor, int pacie
 ProfissionalSaude* SistemaHospitalar::cadastrarProfissional(Usuario* autor, const std::string& nome,
                                                             const std::string& cpf, int idade,
                                                             const std::string& registro,
-                                                            int setorId, int especialidadeId) {
+                                                            int setorId) {
     exigirAdministrador(autor);
     validarTexto(nome, "nome");
     validarTexto(registro, "registro profissional (CRM/COREN)");
@@ -490,19 +490,9 @@ ProfissionalSaude* SistemaHospitalar::cadastrarProfissional(Usuario* autor, cons
     validarCpfUnico(cpf);
 
     Setor* setor = (setorId > 0) ? buscarSetor(setorId) : nullptr;
-    Especialidade* especialidade = nullptr;
-    if (especialidadeId > 0) {
-        if (setor == nullptr) {
-            throw std::invalid_argument("Escolha o setor antes da especialidade.");
-        }
-        especialidade = setor->buscarEspecialidade(especialidadeId);
-        if (especialidade == nullptr) {
-            throw std::invalid_argument("A especialidade escolhida não pertence ao setor " + setor->getNome() + ".");
-        }
-    }
 
     auto profissional = std::make_unique<ProfissionalSaude>(
-        m_proximoIdUsuario++, nome, cpf, idade, gerarMatricula(), registro, especialidade);
+        m_proximoIdUsuario++, nome, cpf, idade, gerarMatricula(), registro);
     profissional->setSetor(setor);
     ProfissionalSaude* ptr = profissional.get();
     m_funcionarios.push_back(std::move(profissional));
@@ -571,18 +561,10 @@ void SistemaHospitalar::removerSetor(Usuario* autor, int setorId) {
         }
     }
 
-    // Ninguém pode continuar apontando para o setor (ou suas especialidades) depois de apagado
-    const auto& especialidades = setor->getEspecialidades();
+    // Ninguém pode continuar apontando para o setor depois de apagado
     for (const auto& f : m_funcionarios) {
         if (f->temSetor() && f->getSetorId() == setorId) {
             f->setSetor(nullptr);
-        }
-        auto* profissional = dynamic_cast<ProfissionalSaude*>(f.get());
-        if (profissional == nullptr || !profissional->temEspecialidade()) continue;
-        for (Especialidade* e : especialidades) {
-            if (e->getId() == profissional->getEspecialidadeId()) {
-                profissional->setEspecialidade(nullptr);
-            }
         }
     }
     for (auto it = m_setorDoAtendimento.begin(); it != m_setorDoAtendimento.end();) {
@@ -1164,11 +1146,11 @@ void SistemaHospitalar::carregarDadosDemonstracao() {
     Setor* pediatria = criarSetor(admin, "Pediatria", "Atendimento de 0 a 17 anos",
                                   NivelComplexidade::MEDIA, 5);
 
-    Especialidade* emergencia = adicionarEspecialidade(admin, ps->getId(), "Clínica de emergência", "Primeiro atendimento");
-    Especialidade* cardiologia = adicionarEspecialidade(admin, clinica->getId(), "Cardiologia", "Doenças do coração");
+    adicionarEspecialidade(admin, ps->getId(), "Clínica de emergência", "Primeiro atendimento");
+    adicionarEspecialidade(admin, clinica->getId(), "Cardiologia", "Doenças do coração");
     adicionarEspecialidade(admin, clinica->getId(), "Clínica geral", "Adultos");
-    Especialidade* intensiva = adicionarEspecialidade(admin, uti->getId(), "Medicina intensiva", "Pacientes críticos");
-    Especialidade* pediatra = adicionarEspecialidade(admin, pediatria->getId(), "Pediatria geral", "Crianças");
+    adicionarEspecialidade(admin, uti->getId(), "Medicina intensiva", "Pacientes críticos");
+    adicionarEspecialidade(admin, pediatria->getId(), "Pediatria geral", "Crianças");
 
     adicionarEquipamento(admin, ps->getId(), "Desfibrilador", "Bifásico, com pás adulto e infantil");
     adicionarEquipamento(admin, ps->getId(), "Monitor multiparamétrico", "ECG, SpO2 e pressão");
@@ -1184,13 +1166,13 @@ void SistemaHospitalar::carregarDadosDemonstracao() {
     Atendente* rafaela = cadastrarAtendente(admin, "Rafaela Costa", "401.223.554-10", 29, ps->getId());
     cadastrarAtendente(admin, "Tiago Moreira", "522.871.330-27", 34, clinica->getId());
     ProfissionalSaude* henrique = cadastrarProfissional(admin, "Henrique Alves", "118.903.442-55", 41,
-                                                        "CRM-MG 45821", ps->getId(), emergencia->getId());
+                                                        "CRM-MG 45821", ps->getId());
     ProfissionalSaude* beatriz = cadastrarProfissional(admin, "Beatriz Lima", "205.664.018-93", 38,
-                                                       "CRM-MG 51230", clinica->getId(), cardiologia->getId());
+                                                       "CRM-MG 51230", clinica->getId());
     ProfissionalSaude* paulo = cadastrarProfissional(admin, "Paulo Souza", "347.120.986-04", 33,
-                                                     "COREN-MG 228741", uti->getId(), intensiva->getId());
+                                                     "COREN-MG 228741", uti->getId());
     cadastrarProfissional(admin, "Camila Rocha", "633.508.271-46", 36,
-                          "CRM-MG 60117", pediatria->getId(), pediatra->getId());
+                          "CRM-MG 60117", pediatria->getId());
 
     const char* medicamentos[][2] = {
         {"Dipirona", "Analgésico e antitérmico"},
@@ -1362,7 +1344,7 @@ void SistemaHospitalar::gravarTudoNoBanco() {
     }
 
     // ID no sistema -> ID gerado pelo banco
-    std::map<int, int> setores, filas, especialidades, medicamentos, usuarios, profissionais, atendimentos;
+    std::map<int, int> setores, filas, medicamentos, usuarios, profissionais, atendimentos;
     const std::string semSenha;   // entrada sem senha: a coluna senhaHash fica vazia
 
     int hospitalId = exigirId(r.cadastrarHospital(m_hospital->getNome(), m_hospital->getEndereco()), "o hospital");
@@ -1386,7 +1368,6 @@ void SistemaHospitalar::gravarTudoNoBanco() {
 
     for (auto& [e, setorId] : todasEspecialidades) {
         int id = exigirId(r.cadastrarEspecialidade(e->getNome(), e->getDescricao()), "a especialidade " + e->getNome());
-        especialidades[e->getId()] = id;
         exigir(r.cadastrarSetorEspecialidade(setores[setorId], id), "a especialidade do setor");
     }
     for (auto& [recurso, setorId] : todosRecursos) {
@@ -1408,11 +1389,9 @@ void SistemaHospitalar::gravarTudoNoBanco() {
         std::optional<int> setor = f->temSetor() ? opcional(setores, f->getSetorId()) : std::nullopt;
         int id;
         if (auto* p = dynamic_cast<ProfissionalSaude*>(f.get())) {
-            std::optional<int> esp = p->temEspecialidade() ? opcional(especialidades, p->getEspecialidadeId())
-                                                           : std::nullopt;
             id = exigirId(r.cadastrarProfissionalSaude(p->getNome(), p->getCpf(), "", p->getIdade(), "", "",
                                                        p->getMatricula(), semSenha, true, "",
-                                                       p->getRegistro(), esp, setor),
+                                                       p->getRegistro(), setor),
                           "o profissional " + p->getNome());
             exigir(ehMedico(p) ? r.cadastrarMedico(id) : r.cadastrarEnfermeiro(id), "o cargo de " + p->getNome());
             profissionais[p->getId()] = id;
@@ -1527,7 +1506,6 @@ void SistemaHospitalar::carregarDoBanco() {
     m_hospital = std::make_unique<Hospital>(campo(hospital, 0), campo(hospital, 1));
 
     std::map<int, Setor*> setores;
-    std::map<int, Especialidade*> especialidades;
     int maiorSetor = 0, maiorLeito = 0, maiorRecurso = 0, maiorEsp = 0;
     for (const Linha& l : ler("SELECT id, nome, descricao, complexidade FROM Setor ORDER BY id")) {
         int id = campoInt(l, 0);
@@ -1544,7 +1522,6 @@ void SistemaHospitalar::carregarDoBanco() {
         if (setor == setores.end()) continue;
         auto* e = new Especialidade(campoInt(l, 0), campo(l, 1), campo(l, 2));
         setor->second->adicionarEspecialidade(e);
-        especialidades[e->getId()] = e;
         maiorEsp = std::max(maiorEsp, e->getId());
     }
     for (const Linha& l : ler("SELECT r.id, r.nome, r.descricao, sr.setor_id, e.status, m.unidadeMedida, "
@@ -1580,11 +1557,11 @@ void SistemaHospitalar::carregarDoBanco() {
     std::vector<Registro> funcionarios;
     const std::string colunas = "id, nome, cpf, idade, login, senhaHash, setor_id";
     for (const char* tabela : {"Administrador", "Atendente"}) {
-        for (Linha& l : ler("SELECT " + colunas + ", NULL, NULL FROM " + tabela + " WHERE ativo = 1")) {
+        for (Linha& l : ler("SELECT " + colunas + ", NULL FROM " + tabela + " WHERE ativo = 1")) {
             funcionarios.push_back({tabela, std::move(l)});
         }
     }
-    for (Linha& l : ler("SELECT " + colunas + ", registroProfissional, especialidade_id FROM ProfissionalSaude "
+    for (Linha& l : ler("SELECT " + colunas + ", registroProfissional FROM ProfissionalSaude "
                         "WHERE ativo = 1")) {
         funcionarios.push_back({"ProfissionalSaude", std::move(l)});
     }
@@ -1597,9 +1574,8 @@ void SistemaHospitalar::carregarDoBanco() {
         int id = m_proximoIdUsuario++;
         std::unique_ptr<Funcionario> objeto;
         if (f.tabela == "ProfissionalSaude") {
-            auto esp = especialidades.find(campoInt(l, 8, -1));
             auto p = std::make_unique<ProfissionalSaude>(id, campo(l, 1), campo(l, 2), campoInt(l, 3), campo(l, 4),
-                                                         campo(l, 7), esp == especialidades.end() ? nullptr : esp->second);
+                                                         campo(l, 7));
             profissionais[campoInt(l, 0)] = p.get();
             objeto = std::move(p);
         } else if (f.tabela == "Administrador") {

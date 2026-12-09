@@ -135,7 +135,7 @@ export async function abrirAtendimento(id) {
       a.equipe.length === 0
         ? h("p.texto-suave", a.status === "EM_ESPERA" ? "A equipe é definida quando o paciente for chamado." : "Nenhum profissional assumiu este atendimento.")
         : h("ul.lista-simples", a.equipe.map((p) => h("li",
-            h("div", h("strong", p.nome), h("span.tabela__secundario", [p.especialidade, p.registro].filter(Boolean).join(", "))))))),
+            h("div", h("strong", p.nome), h("span.tabela__secundario", [p.medico ? "Médico" : "Enfermagem", p.registro].filter(Boolean).join(", "))))))),
 
     h("section.secao-detalhe",
       h("h3", "Procedimentos"),
@@ -868,14 +868,14 @@ async function telaEquipe() {
     acoes: ehAdmin() ? [botao("Cadastrar funcionário", dialogoFuncionario)] : [],
     conteudo: h("section.painel.tabela-rolagem",
       h("table.tabela",
-        h("thead", h("tr", ["Nome", "Cargo", "Matrícula", "Registro", "Setor", "Especialidade"].map((t) => h("th", { scope: "col" }, t)))),
+        h("thead", h("tr", ["Nome", "Cargo", "Matrícula", "Registro", "Setor", "Função"].map((t) => h("th", { scope: "col" }, t)))),
         h("tbody", equipe.map((f) => h("tr",
           h("td", h("strong", f.nome)),
           h("td", f.cargo),
           h("td.numero", f.matricula),
           h("td.numero", f.registro ?? "—"),
           h("td", f.setor?.nome ?? "—"),
-          h("td", f.especialidade ?? "—")))))),
+          h("td", f.registro ? (f.medico ? "Médico" : "Enfermagem") : "—")))))),
   };
 }
 
@@ -883,16 +883,8 @@ async function dialogoFuncionario() {
   const setores = await executar(() => api.get("/setores"));
   if (!setores) return;
 
-  const especialidade = h("select", { name: "especialidadeId" });
-  const atualizarEspecialidades = (setorId) => {
-    const s = setores.find((x) => String(x.id) === String(setorId));
-    especialidade.replaceChildren(h("option", { value: "0" }, "Nenhuma"),
-      ...(s?.especialidades ?? []).map((e) => h("option", { value: e.id }, e.nome)));
-  };
   const camposProfissional = h("div.formulario.formulario--colunas.inteiro", { style: "gap:1rem" },
-    campo("Registro profissional", "registro", { placeholder: "Ex.: CRM-MG 12345", ajuda: "CRM para médicos e COREN para enfermagem. Só médicos emitem receitas." }),
-    h("label.campo", h("span", "Especialidade"), especialidade));
-  atualizarEspecialidades(setores[0]?.id);
+    campo("Registro profissional", "registro", { placeholder: "Ex.: CRM-MG 12345", ajuda: "CRM para médicos e COREN para enfermagem. Só médicos emitem receitas." }));
 
   abrirDialogo("Cadastrar funcionário", formulario({
     colunas: true,
@@ -905,14 +897,14 @@ async function dialogoFuncionario() {
       campo("CPF", "cpf", { obrigatorio: true, placeholder: "000.000.000-00" }),
       campo("Idade", "idade", { tipo: "number", min: "16", obrigatorio: true }),
       campoSelecao("Setor", "setorId", [["0", "Sem setor"], ...setores.map((s) => [s.id, s.nome])], {
-        inteiro: true, valor: setores[0]?.id, onchange: (e) => atualizarEspecialidades(e.target.value),
+        inteiro: true, valor: setores[0]?.id,
       }),
       camposProfissional,
     ],
     aoEnviar: async (dados) => {
       const f = await api.post("/funcionarios", {
         ...dados, idade: dados.idade === "" ? -1 : Number(dados.idade),
-        setorId: Number(dados.setorId), especialidadeId: Number(dados.especialidadeId ?? 0),
+        setorId: Number(dados.setorId),
       });
       fecharDialogo();
       avisar(`${f.nome} cadastrado com a matrícula ${f.matricula}.`);
@@ -1107,7 +1099,7 @@ async function telaMinhaArea() {
   const equipe = a && painel("Equipe responsável", {
     corpo: a.equipe.length === 0 ? h("p.texto-suave", "A equipe aparece aqui quando o atendimento começar.") :
       h("ul.lista-simples", a.equipe.map((pr) => h("li",
-        h("div", h("strong", pr.nome), h("span.tabela__secundario", [pr.especialidade, pr.registro].filter(Boolean).join(", ")))))),
+        h("div", h("strong", pr.nome), h("span.tabela__secundario", [pr.medico ? "Médico" : "Enfermagem", pr.registro].filter(Boolean).join(", ")))))),
   });
 
   const receitas = painel("Receitas e orientações", {

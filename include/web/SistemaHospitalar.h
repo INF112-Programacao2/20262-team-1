@@ -217,8 +217,7 @@ public:
                                         const std::string& parentesco);
     ProfissionalSaude* cadastrarProfissional(Usuario* autor, const std::string& nome,
                                              const std::string& cpf, int idade,
-                                             const std::string& registro, int setorId,
-                                             int especialidadeId);
+                                             const std::string& registro, int setorId);
     Atendente* cadastrarAtendente(Usuario* autor, const std::string& nome,
                                   const std::string& cpf, int idade, int setorId);
 

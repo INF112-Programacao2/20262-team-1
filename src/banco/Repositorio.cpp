@@ -261,9 +261,7 @@ bool Repositorio::criarTabelas() {
                 ativo INTEGER NOT NULL DEFAULT 1,
                 escala TEXT,
                 registroProfissional TEXT,
-                especialidade_id INTEGER,
                 setor_id INTEGER,
-                FOREIGN KEY (especialidade_id) REFERENCES Especialidade(id),
                 FOREIGN KEY (setor_id) REFERENCES Setor(id)
             );
         )",
@@ -689,11 +687,10 @@ int Repositorio::cadastrarProfissionalSaude(const std::string& nome,
     const std::string& telefone, const std::string& email,
     const std::string& login, const std::string& senhaHash, bool ativo,
     const std::string& escala, const std::string& registroProfissional,
-    std::optional<int> especialidadeId, std::optional<int> setorId) {
-    Parametro especialidade = especialidadeId ? Parametro(*especialidadeId) : Parametro(nullptr);
+    std::optional<int> setorId) {
     Parametro setor = setorId ? Parametro(*setorId) : Parametro(nullptr);
-    return executarInsert("INSERT INTO ProfissionalSaude (nome,cpf,dataNascimento,idade,telefone,email,login,senhaHash,ativo,escala,registroProfissional,especialidade_id,setor_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
-        {nome, cpf, dataNascimento, idade, telefone, email, login, senhaHash, ativo, escala, registroProfissional, especialidade, setor});
+    return executarInsert("INSERT INTO ProfissionalSaude (nome,cpf,dataNascimento,idade,telefone,email,login,senhaHash,ativo,escala,registroProfissional,setor_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+        {nome, cpf, dataNascimento, idade, telefone, email, login, senhaHash, ativo, escala, registroProfissional, setor});
 }
 
 bool Repositorio::atualizarProfissionalSaude(int id,
@@ -701,12 +698,11 @@ bool Repositorio::atualizarProfissionalSaude(int id,
     const std::string& dataNascimento, int idade, const std::string& telefone,
     const std::string& email, const std::string& login,
     const std::string& senhaHash, bool ativo, const std::string& escala,
-    const std::string& registroProfissional, std::optional<int> especialidadeId,
+    const std::string& registroProfissional,
     std::optional<int> setorId) {
-    Parametro especialidade = especialidadeId ? Parametro(*especialidadeId) : Parametro(nullptr);
     Parametro setor = setorId ? Parametro(*setorId) : Parametro(nullptr);
-    return executarComando("UPDATE ProfissionalSaude SET nome=?,cpf=?,dataNascimento=?,idade=?,telefone=?,email=?,login=?,senhaHash=?,ativo=?,escala=?,registroProfissional=?,especialidade_id=?,setor_id=? WHERE id=?",
-        {nome, cpf, dataNascimento, idade, telefone, email, login, senhaHash, ativo, escala, registroProfissional, especialidade, setor, id});
+    return executarComando("UPDATE ProfissionalSaude SET nome=?,cpf=?,dataNascimento=?,idade=?,telefone=?,email=?,login=?,senhaHash=?,ativo=?,escala=?,registroProfissional=?,setor_id=? WHERE id=?",
+        {nome, cpf, dataNascimento, idade, telefone, email, login, senhaHash, ativo, escala, registroProfissional, setor, id});
 }
 
 bool Repositorio::removerProfissionalSaude(int id) {
@@ -718,11 +714,11 @@ int Repositorio::cadastrarMedicoCompleto(const std::string& nome,
     const std::string& telefone, const std::string& email,
     const std::string& login, const std::string& senhaHash, bool ativo,
     const std::string& escala, const std::string& registroProfissional,
-    std::optional<int> especialidadeId, std::optional<int> setorId) {
+    std::optional<int> setorId) {
     if (!executarSQL("BEGIN TRANSACTION;")) return -1;
     int profissionalId = cadastrarProfissionalSaude(nome, cpf, dataNascimento, idade,
         telefone, email, login, senhaHash, ativo, escala,
-        registroProfissional, especialidadeId, setorId);
+        registroProfissional, setorId);
     if (profissionalId < 0 || !cadastrarMedico(profissionalId)) {
         executarSQL("ROLLBACK;");
         return -1;
@@ -739,11 +735,11 @@ int Repositorio::cadastrarEnfermeiroCompleto(const std::string& nome,
     const std::string& telefone, const std::string& email,
     const std::string& login, const std::string& senhaHash, bool ativo,
     const std::string& escala, const std::string& registroProfissional,
-    std::optional<int> especialidadeId, std::optional<int> setorId) {
+    std::optional<int> setorId) {
     if (!executarSQL("BEGIN TRANSACTION;")) return -1;
     int profissionalId = cadastrarProfissionalSaude(nome, cpf, dataNascimento, idade,
         telefone, email, login, senhaHash, ativo, escala,
-        registroProfissional, especialidadeId, setorId);
+        registroProfissional, setorId);
     if (profissionalId < 0 || !cadastrarEnfermeiro(profissionalId)) {
         executarSQL("ROLLBACK;");
         return -1;
@@ -778,8 +774,7 @@ bool Repositorio::atualizarEspecialidade(int id, const std::string& nome, const 
     return executarComando("UPDATE Especialidade SET nome=?,descricao=? WHERE id=?", {nome, descricao, id});
 }
 bool Repositorio::removerEspecialidade(int id) {
-    if (existe("SELECT 1 FROM SetorEspecialidade WHERE especialidade_id=? LIMIT 1", {id}) ||
-        existe("SELECT 1 FROM ProfissionalSaude WHERE especialidade_id=? LIMIT 1", {id})) return false;
+    if (existe("SELECT 1 FROM SetorEspecialidade WHERE especialidade_id=? LIMIT 1", {id})) return false;
     return executarComando("DELETE FROM Especialidade WHERE id=?", {id});
 }
 
@@ -1032,7 +1027,6 @@ std::vector<int> Repositorio::buscar(Entidade entidade,
             if (filtros.cpf) { sql += " AND cpf=?"; parametros.push_back(*filtros.cpf); }
             if (filtros.login) { sql += " AND login=?"; parametros.push_back(*filtros.login); }
             if (filtros.registro) { sql += " AND registroProfissional=?"; parametros.push_back(*filtros.registro); }
-            if (filtros.especialidadeId) { sql += " AND especialidade_id=?"; parametros.push_back(*filtros.especialidadeId); }
             break;
         case Entidade::Medico:
             sql = "SELECT id FROM Medico WHERE 1=1";
