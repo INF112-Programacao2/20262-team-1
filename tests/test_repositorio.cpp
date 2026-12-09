@@ -189,7 +189,6 @@ int testarRepositorio() {
         true,
         "Manha",
         "CRM-" + identificador,
-        especialidadeId,
         setorId
     );
 
@@ -211,7 +210,6 @@ int testarRepositorio() {
         true,
         "Tarde",
         "COREN-" + identificador,
-        especialidadeId,
         setorId
     );
 
@@ -221,7 +219,7 @@ int testarRepositorio() {
             medicoId, "Maria Oliveira", "MED" + identificador,
             "1985-03-20", 41, "(31) 98888-7777", "maria@email.com",
             "maria" + identificador, "senha_hash", true, "Manha",
-            "CRM-" + identificador, especialidadeId, setorId)) {
+            "CRM-" + identificador, setorId)) {
         return 1;
     }
 

@@ -11,7 +11,6 @@
 #include "Atendimento.h"
 #include "CadastroUsuarios.h"
 #include "ControleAcesso.h"
-#include "Especialidade.h"
 #include "FilaAtendimento.h"
 #include "GerenciadorFluxo.h"
 #include "Hospital.h"
@@ -28,10 +27,8 @@ int main() {
     std::cout << "        TESTE DE USUARIOS E CONTROLE DE ACESSO    \n";
     std::cout << "=================================================\n";
 
-    Especialidade cardio(1, "Cardiologia", "Doencas do coracao");
-
     Acompanhante acomp(1, "Joana", "111.111.111-11", 45, "mae");
-    ProfissionalSaude medico(2, "Dr. Carlos", "222.222.222-22", 40, "M001", "CRM-1234", &cardio);
+    ProfissionalSaude medico(2, "Dr. Carlos", "222.222.222-22", 40, "M001", "CRM-1234");
     Atendente atendente(3, "Ana", "333.333.333-33", 30, "M002");
     Administrador admin(4, "Beto", "444.444.444-44", 50, "M003");
 
@@ -72,8 +69,8 @@ int main() {
     assert(atendente.getCargo() == "Atendente");
     assert(admin.getCargo() == "Administrador");
 
-    // 3. Setor e especialidade guardados como copia (sem ponteiro solto)
-    std::cout << "\n[3] Setor e especialidade do funcionario:\n";
+    // 3. Setor guardado como copia (sem ponteiro solto)
+    std::cout << "\n[3] Setor do funcionario:\n";
     assert(!medico.temSetor());
     Setor* cardiologia = new Setor(10, "Cardiologia", "Setor do coracao");
     medico.setSetor(cardiologia);
@@ -86,16 +83,8 @@ int main() {
     medico.setSetor(nullptr);
     assert(!medico.temSetor());
 
-    Especialidade* ortopedia = new Especialidade(7, "Ortopedia", "Ossos");
-    ProfissionalSaude medico2(5, "Dra. Lia", "555.555.555-55", 35, "M004", "CRM-9999", ortopedia);
-    delete ortopedia;
-    assert(medico2.temEspecialidade());
-    assert(medico2.getEspecialidadeId() == 7);
-    assert(medico2.getEspecialidadeNome() == "Ortopedia");
-    medico2.setEspecialidade(nullptr);
-    assert(!medico2.temEspecialidade());
-    assert(medico.getEspecialidadeNome() == "Cardiologia");
-    std::cout << "  [OK] Funcionario e profissional guardam id e nome, nao ponteiro.\n";
+    ProfissionalSaude medico2(5, "Dra. Lia", "555.555.555-55", 35, "M004", "CRM-9999");
+    std::cout << "  [OK] Funcionario guarda id e nome do setor, nao ponteiro.\n";
 
     // 4. Controle de acesso
     std::cout << "\n[4] Controle de acesso:\n";

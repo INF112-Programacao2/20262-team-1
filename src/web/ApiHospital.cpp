@@ -134,8 +134,6 @@ Json ApiHospital::jsonUsuario(Usuario* usuario) const {
     if (auto* profissional = dynamic_cast<ProfissionalSaude*>(usuario)) {
         json.definir("registro", profissional->getRegistro());
         json.definir("medico", SistemaHospitalar::ehMedico(profissional));
-        json.definir("especialidade", profissional->temEspecialidade()
-                                          ? Json(profissional->getEspecialidadeNome()) : Json());
     }
     if (auto* acompanhante = dynamic_cast<Acompanhante*>(usuario)) {
         json.definir("parentesco", acompanhante->getParentesco());
@@ -214,8 +212,7 @@ Json ApiHospital::jsonAtendimento(Atendimento* atendimento) const {
             .definir("id", p->getId())
             .definir("nome", p->getNome())
             .definir("registro", p->getRegistro())
-            .definir("medico", SistemaHospitalar::ehMedico(p))
-            .definir("especialidade", p->temEspecialidade() ? Json(p->getEspecialidadeNome()) : Json()));
+            .definir("medico", SistemaHospitalar::ehMedico(p)));
     }
 
     Json procedimentos = Json::lista();
@@ -416,7 +413,7 @@ void ApiHospital::registrarRotas(ServidorHttp& servidor) {
         for (Usuario* u : m_sistema.listarUsuarios()) {
             std::string detalhe;
             if (auto* p = dynamic_cast<ProfissionalSaude*>(u)) {
-                detalhe = (p->temEspecialidade() ? p->getEspecialidadeNome() + ", " : std::string()) + p->getRegistro();
+                detalhe = (SistemaHospitalar::ehMedico(p) ? "Médico, " : "Enfermagem, ") + p->getRegistro();
             } else if (dynamic_cast<Administrador*>(u) != nullptr) {
                 detalhe = "Administração do hospital";
             } else if (auto* f = dynamic_cast<Funcionario*>(u)) {
@@ -686,8 +683,7 @@ void ApiHospital::registrarRotas(ServidorHttp& servidor) {
         std::string cargo = c.texto("cargo");
         if (cargo == "profissional") {
             return jsonUsuario(s.cadastrarProfissional(u, c.texto("nome"), c.texto("cpf"), c.inteiro("idade", -1),
-                                                       c.texto("registro"), c.inteiro("setorId", 0),
-                                                       c.inteiro("especialidadeId", 0)));
+                                                       c.texto("registro"), c.inteiro("setorId", 0)));
         }
         if (cargo == "atendente") {
             return jsonUsuario(s.cadastrarAtendente(u, c.texto("nome"), c.texto("cpf"), c.inteiro("idade", -1),

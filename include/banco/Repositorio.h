@@ -128,27 +128,27 @@ public:
         const std::string& dataNascimento, int idade, const std::string& telefone,
         const std::string& email, const std::string& login,
         const std::string& senhaHash, bool ativo, const std::string& escala,
-        const std::string& registroProfissional, std::optional<int> especialidadeId,
+        const std::string& registroProfissional,
         std::optional<int> setorId);
     bool atualizarProfissionalSaude(int id, const std::string& nome,
         const std::string& cpf, const std::string& dataNascimento, int idade,
         const std::string& telefone, const std::string& email,
         const std::string& login, const std::string& senhaHash, bool ativo,
         const std::string& escala, const std::string& registroProfissional,
-        std::optional<int> especialidadeId, std::optional<int> setorId);
+        std::optional<int> setorId);
     bool removerProfissionalSaude(int id);
     int cadastrarMedicoCompleto(const std::string& nome, const std::string& cpf,
         const std::string& dataNascimento, int idade, const std::string& telefone,
         const std::string& email, const std::string& login,
         const std::string& senhaHash, bool ativo, const std::string& escala,
         const std::string& registroProfissional,
-        std::optional<int> especialidadeId, std::optional<int> setorId);
+        std::optional<int> setorId);
     int cadastrarEnfermeiroCompleto(const std::string& nome,
         const std::string& cpf, const std::string& dataNascimento, int idade,
         const std::string& telefone, const std::string& email,
         const std::string& login, const std::string& senhaHash, bool ativo,
         const std::string& escala, const std::string& registroProfissional,
-        std::optional<int> especialidadeId, std::optional<int> setorId);
+        std::optional<int> setorId);
     bool cadastrarMedico(int profissionalId);
     bool removerMedico(int profissionalId);
     bool cadastrarEnfermeiro(int profissionalId);

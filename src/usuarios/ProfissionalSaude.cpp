@@ -1,6 +1,5 @@
 #include "ProfissionalSaude.h"
 #include "Atendimento.h"
-#include "Especialidade.h"
 
 #include <algorithm>
 #include <iostream>
@@ -9,13 +8,9 @@ constexpr const char* CARGO_PROFISSIONAL = "Profissional de saude";
 
 ProfissionalSaude::ProfissionalSaude(int id, const std::string& nome, const std::string& cpf,
                                      int idade, const std::string& matricula,
-                                     const std::string& registro, Especialidade* especialidade)
+                                     const std::string& registro)
     : Funcionario(id, nome, cpf, idade, matricula),
-      m_registro(registro),
-      m_especialidadeId(-1),
-      m_especialidadeNome("") {
-    setEspecialidade(especialidade);
-}
+      m_registro(registro) {}
 
 std::string ProfissionalSaude::getCargo() const {
     return CARGO_PROFISSIONAL;
@@ -24,9 +19,6 @@ std::string ProfissionalSaude::getCargo() const {
 void ProfissionalSaude::visualizarDados() const {
     Funcionario::visualizarDados();
     std::cout << "   Registro: " << m_registro;
-    if (temEspecialidade()) {
-        std::cout << " | Especialidade: " << m_especialidadeNome;
-    }
     std::cout << "\n";
 }
 
@@ -60,27 +52,4 @@ bool ProfissionalSaude::finalizarAtendimento(Atendimento* atendimento) {
 //GETTERS
 std::string ProfissionalSaude::getRegistro() const {
     return m_registro;
-}
-
-bool ProfissionalSaude::temEspecialidade() const {
-    return m_especialidadeId != -1;
-}
-
-int ProfissionalSaude::getEspecialidadeId() const {
-    return m_especialidadeId;
-}
-
-std::string ProfissionalSaude::getEspecialidadeNome() const {
-    return m_especialidadeNome;
-}
-
-//SETTERS
-void ProfissionalSaude::setEspecialidade(Especialidade* especialidade) {
-    if (especialidade == nullptr) {
-        m_especialidadeId = -1;
-        m_especialidadeNome = "";
-        return;
-    }
-    m_especialidadeId = especialidade->getId();
-    m_especialidadeNome = especialidade->getNome();
 }
