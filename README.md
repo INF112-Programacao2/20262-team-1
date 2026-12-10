@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🏥 Sistema de Gestão de Atendimento e Fluxo Hospitalar
+#  Sistema de Gestão de Atendimento e Fluxo Hospitalar
 
 Sistema desenvolvido em C++ para gerenciamento do atendimento e do fluxo hospitalar, com foco na organização de pacientes, profissionais, setores e atendimentos.
 
@@ -14,7 +14,7 @@ Sistema desenvolvido em C++ para gerenciamento do atendimento e do fluxo hospita
 ---
 
 <a id="indice"></a>
-## 📑 Índice
+##  Índice
 
 1. [Sobre o projeto](#sobre)
 2. [Funcionalidades](#funcionalidades)
@@ -33,7 +33,7 @@ Sistema desenvolvido em C++ para gerenciamento do atendimento e do fluxo hospita
 ---
 
 <a id="sobre"></a>
-## 🩺 Sobre o projeto
+##  Sobre o projeto
 
 Este é o trabalho prático final da disciplina **INF 112 – Programação II (UFV)**. O sistema simula a rotina de um hospital: o paciente chega, é cadastrado, recebe uma **prioridade de atendimento**, entra na **fila do setor** mais adequado, é chamado, atendido por um profissional de saúde e, no fim, o atendimento é finalizado e a receita médica é liberada.
 
@@ -54,9 +54,9 @@ O projeto funciona de duas formas: uma **interface web** (modo interativo) e um 
 ---
 
 <a id="funcionalidades"></a>
-## ✨ Funcionalidades
+##  Funcionalidades
 
-### 🖥️ Modo Interativo
+###  Modo Interativo
 
 Interface web com uma tela de entrada por perfil e um menu próprio para cada um:
 
@@ -69,7 +69,7 @@ Interface web com uma tela de entrada por perfil e um menu próprio para cada um
 - Simulação de cenários, com lote de pacientes, sobrecarga de setores e comparação de cenários (perfil administrador);
 - Área "Meu atendimento" para o paciente e para o acompanhante.
 
-### ⚙️ Modo Headless
+###  Modo Headless
 
 - Processamento em lote de novos pacientes a partir de arquivo `.csv` via linha de comando (`--lote`), sem interface gráfica;
 - Simulação automática de chamadas nas filas (`--chamar`) e exportação de relatórios operacionais e de auditoria em `.txt`.
@@ -77,7 +77,7 @@ Interface web com uma tela de entrada por perfil e um menu próprio para cada um
 ---
 
 <a id="funcionamento"></a>
-## 🔄 Como o sistema funciona
+##  Como o sistema funciona
 
 ### Caminho de um paciente
 
@@ -117,7 +117,7 @@ Dados inválidos (nome ou CPF vazios, idade negativa, CPF repetido, ponteiro nul
 ---
 
 <a id="tecnologias"></a>
-## 🛠️ Tecnologias utilizadas
+##  Tecnologias utilizadas
 
 | Tecnologia | Uso |
 |---|---|
@@ -131,7 +131,7 @@ O servidor HTTP é escrito em C++ e **não usa bibliotecas externas**: funciona 
 ---
 
 <a id="pre-requisitos"></a>
-## 📦 Pré-requisitos
+##  Pré-requisitos
 
 Para compilar e executar o projeto, é necessário ter instalado:
 
@@ -149,7 +149,7 @@ sudo apt install g++ make libsqlite3-dev sqlite3
 ---
 
 <a id="executar"></a>
-## 🚀 Compilar e executar
+##  Compilar e executar
 
 ```bash
 make                       # compila e gera bin/programa
@@ -164,7 +164,7 @@ make clean                 # apaga as pastas build/ e bin/
 > [!IMPORTANT]
 > Execute sempre a partir da **raiz do projeto**: o programa procura a pasta `web/` e grava o banco em `dados/`.
 
-### 🖥️ Modo interativo (interface web)
+###  Modo interativo (interface web)
 
 ```bash
 make run
@@ -182,7 +182,7 @@ Depois, abra **http://localhost:8080** no navegador e escolha um perfil para ent
 
 Exemplo: `./bin/programa --porta 9000 --sem-banco`
 
-### ⚙️ Modo headless (processamento em lote)
+###  Modo headless (processamento em lote)
 
 Para rodar o sistema sem interface web, passe um arquivo CSV de entrada com `--lote`:
 
@@ -212,7 +212,7 @@ Como funciona:
 ---
 
 <a id="pastas"></a>
-## 📁 Estrutura de pastas
+##  Estrutura de pastas
 
 ```text
 include/            cabecalhos (.h), uma subpasta por modulo
@@ -237,18 +237,18 @@ Makefile            compilacao, execucao e testes
 ---
 
 <a id="modulos"></a>
-## 🧩 Módulos
+##  Módulos
 
 O projeto está organizado em módulos. Cada um tem a sua pasta em `include/<modulo>/` (cabeçalhos) e `src/<modulo>/` (implementações).
 
 | Módulo | Pastas | Principais classes | Responsabilidade |
 |---|---|---|---|
-| 👤 `usuarios` | `include/usuarios/` e `src/usuarios/` | Usuario, Acompanhante, Funcionario, ProfissionalSaude, Atendente, Administrador, ControleAcesso, CadastroUsuarios, AcessoNegadoException | Os tipos de usuário, suas permissões e o cadastro sem CPF repetido |
-| 🩺 `atendimento` | `include/atendimento/` e `src/atendimento/` | Paciente, Atendimento, Procedimento, ReceitaMedica, ItemReceita, Medicamento e os enums Prioridade e StatusAtendimento | O paciente, o atendimento com seu status e procedimentos, e as receitas |
-| 🏨 `hospital` | `include/hospital/` e `src/hospital/` | Hospital, Setor, Leito, Especialidade, RecursoHospitalar, Equipamento, Material e os enums StatusLeito e StatusEquipamento | A estrutura física do hospital: setores, leitos e recursos |
-| 🔄 `fluxo` | `include/fluxo/` e `src/fluxo/` | FilaAtendimento, GerenciadorFluxo, ServicoNotificacao, SimuladorHospitalar, ProcessadorLote, Relatorio, RegistroAuditoria | Filas por prioridade, regras de encaminhamento, alertas, simulações, lote, relatórios e auditoria |
-| 💾 `banco` | `include/banco/` e `src/banco/` | Repositorio | Persistência dos dados em SQLite |
-| 🌐 `web` | `include/web/` e `src/web/` | SistemaHospitalar, ApiHospital, ServidorHttp, Json | Fachada que reúne o domínio, rotas da API, servidor HTTP e conversão para JSON |
+|  `usuarios` | `include/usuarios/` e `src/usuarios/` | Usuario, Acompanhante, Funcionario, ProfissionalSaude, Atendente, Administrador, ControleAcesso, CadastroUsuarios, AcessoNegadoException | Os tipos de usuário, suas permissões e o cadastro sem CPF repetido |
+|  `atendimento` | `include/atendimento/` e `src/atendimento/` | Paciente, Atendimento, Procedimento, ReceitaMedica, ItemReceita, Medicamento e os enums Prioridade e StatusAtendimento | O paciente, o atendimento com seu status e procedimentos, e as receitas |
+|  `hospital` | `include/hospital/` e `src/hospital/` | Hospital, Setor, Leito, Especialidade, RecursoHospitalar, Equipamento, Material e os enums StatusLeito e StatusEquipamento | A estrutura física do hospital: setores, leitos e recursos |
+|  `fluxo` | `include/fluxo/` e `src/fluxo/` | FilaAtendimento, GerenciadorFluxo, ServicoNotificacao, SimuladorHospitalar, ProcessadorLote, Relatorio, RegistroAuditoria | Filas por prioridade, regras de encaminhamento, alertas, simulações, lote, relatórios e auditoria |
+|  `banco` | `include/banco/` e `src/banco/` | Repositorio | Persistência dos dados em SQLite |
+|  `web` | `include/web/` e `src/web/` | SistemaHospitalar, ApiHospital, ServidorHttp, Json | Fachada que reúne o domínio, rotas da API, servidor HTTP e conversão para JSON |
 
 O `main.cpp` fica solto em `src/` e os testes ficam todos soltos em `tests/`.
 
@@ -258,7 +258,7 @@ O `main.cpp` fica solto em `src/` e os testes ficam todos soltos em `tests/`.
 ---
 
 <a id="usuarios"></a>
-## 👥 Hierarquia de usuários
+##  Hierarquia de usuários
 
 `Usuario` é a **superclasse abstrata**: guarda o que todo usuário tem em comum (id, nome, CPF e idade) e declara `visualizarDados()` como virtual puro, então cada tipo mostra seus dados do seu jeito. `Paciente` e `Acompanhante` herdam direto dela. `Funcionario` também herda dela e é a base de três tipos de funcionário.
 
@@ -303,14 +303,14 @@ classDiagram
 ---
 
 <a id="diagrama"></a>
-## 🗺️ Diagrama de classes
+##  Diagrama de classes
 
 [diagrama_de_classes_1.pdf](https://github.com/user-attachments/files/36127200/diagrama_de_classes_1.pdf)
 
 ---
 
 <a id="testes"></a>
-## 🧪 Testes
+##  Testes
 
 Cada arquivo de `tests/` é um programa de teste independente. Rode um por vez com `make test-<nome_do_arquivo>`:
 
@@ -329,7 +329,7 @@ Cada arquivo de `tests/` é um programa de teste independente. Rode um por vez c
 ---
 
 <a id="divisao"></a>
-## 🤝 Divisão do trabalho
+##  Divisão do trabalho
 
 Cada integrante ficou responsável por uma parte do projeto:
 
@@ -371,7 +371,7 @@ Cada integrante ficou responsável por uma parte do projeto:
 ---
 
 <a id="documentacao"></a>
-## 📚 Documentação
+##  Documentação
 
 - [`CONTRATO.md`](CONTRATO.md): acordos de organização, programação e colaboração do grupo.
 - [Diagrama de classes](#diagrama): diagrama em PDF com as classes do projeto.
