@@ -35,9 +35,30 @@ Sistema desenvolvido em C++ para gerenciamento do atendimento e do fluxo hospita
 <a id="sobre"></a>
 ##  Sobre o projeto
 
-Este é o trabalho prático final da disciplina **INF 112 – Programação II (UFV)**. O sistema simula a rotina de um hospital: o paciente chega, é cadastrado, recebe uma **prioridade de atendimento**, entra na **fila do setor** mais adequado, é chamado, atendido por um profissional de saúde e, no fim, o atendimento é finalizado e a receita médica é liberada.
+Quando alguém chega a um hospital, duas perguntas decidem muita coisa: **quem precisa ser atendido primeiro** e **para onde essa pessoa deve ir**. Este projeto é a nossa resposta a elas, escrita em C++.
 
-**Objetivo:** organizar o atendimento e o fluxo de pessoas dentro de um hospital, para que os casos mais graves sejam atendidos primeiro, os setores não fiquem sobrecarregados e cada pessoa veja apenas o que tem permissão para ver.
+Este é o trabalho prático final da disciplina **INF 112 – Programação II (UFV)**. Desenvolvemos um sistema que simula a rotina de um hospital, da chegada do paciente até o fim do atendimento: ele é cadastrado, recebe uma **prioridade de atendimento**, entra na **fila do setor** mais adequado, é chamado, atendido por um profissional de saúde e, no fim, o atendimento é finalizado e a receita médica é liberada.
+
+Mais do que guardar cadastros, o sistema **organiza o fluxo**. Ele ordena as filas pela gravidade de cada caso, sugere o setor considerando a lotação, a complexidade e o atendimento pediátrico, avisa sobre chamadas, mudanças de setor e sobrecargas, e registra cada ação na auditoria. Na prática, isso significa que os casos mais graves são atendidos primeiro, os setores têm a lotação acompanhada e cada pessoa enxerga apenas o que tem permissão para ver.
+
+Além do atendimento em si, o sistema cuida da **estrutura do hospital** (setores, leitos, equipamentos e materiais), gera **relatórios** e permite **simular cenários**, como um surto de pacientes ou a interdição de um setor, para comparar como o hospital reagiria. Pacientes e acompanhantes autorizados também podem acompanhar o andamento do atendimento.
+
+Por trás da interface, o projeto reúne o que estudamos na disciplina: herança e polimorfismo, tratamento de exceções, organização em módulos, persistência em SQLite e até um servidor HTTP próprio, escrito em C++ sem bibliotecas externas.
+
+<p align="center">
+  <img src="docs/img/interface-entrada.png" alt="Tela de entrada da interface web do sistema, com a escolha do perfil e a escala de classificação de risco" width="800">
+  <br>
+  <sub>Tela de entrada da interface web: a pessoa escolhe o perfil e entra. À esquerda, a escala de classificação de risco usada nas filas.</sub>
+</p>
+
+**Objetivo:** apoiar a organização do atendimento e do fluxo de pessoas em um hospital, reunindo em um só sistema:
+
+- a **ordem de atendimento**, definida pela classificação de risco de cada paciente;
+- a **distribuição entre os setores**, com sugestão de encaminhamento e alertas de sobrecarga;
+- o **controle da estrutura do hospital**: setores, leitos, equipamentos e materiais;
+- o **acompanhamento do atendimento** pelo paciente e pelo acompanhante autorizado;
+- o **controle de acesso** por perfil e o **registro das ações** em auditoria;
+- o **apoio à tomada de decisão**, com relatórios e simulação de cenários.
 
 **Para quem serve:** o sistema tem perfis diferentes de uso, cada um com as suas permissões:
 
